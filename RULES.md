@@ -66,10 +66,10 @@
 | KTSG035 | `KernLab.Tier.CodeGen.Analyzers`（DiagnosticsContractAnalyzer——G1 诊断写面只经 Hub） | 诊断域外 static 数值字段/数组元素原子写（Interlocked/Volatile.Write）——**清单制执法**（`diag_contract.functional_static` 封闭清单，诊断命名射程，零豁免——2026-12-01 裁定：功能豁免=永久化失效口不允许） |
 | KTSG036 | 同上（G2 开关只经注册表） | `Environment.GetEnvironmentVariable` 越白名单（`DiagnosticSwitches.cs` + `S3Credentials.cs` 两文件） |
 | KTSG037 | 同上（G3 分配查询只经诊断域） | `GC.Get*Allocated*` 域外直读 |
-| KTSG038 | 同上（G4 后续门——Diag 命名锚） | Diag[A-Z]/Diagnostic[A-Z]/Diagnostics[A-Z] 命名成员域外 internal/public（只喂测试的冒名诊断面；K1 棘轮过渡基线 23，处置随 kernlab-tier #1762 三选一降零） |
+| KTSG038 | 同上（G4 后续门——Diag 命名锚） | Diag[A-Z]/Diagnostic[A-Z]/Diagnostics[A-Z] 命名成员域外 internal/public（只喂测试的冒名诊断面；K1 棘轮基线已归零——#1762 收口总账 A 桶清退完毕，无豁免硬门） |
 | ~~KTSG120-122~~ | ~~`KernLab.Tier.CodeGen.Analyzers`~~ | **已退役（2026-10-19，kernlab-loom #157 下沉判例）**——契约真值表族通用化至 `KernLab.Loom.Analyzers` KLSG147-149（TierFsSpecAnalyzer 已删除，Tier 消费 Loom 分析器） |
 
-Tier 域侧不读配置键（全部 Error 默认，声明即报）。**可诊断性契约声明面例外（#1740 G7 落地）**：`loom_replay.surface`／`diag_contract.surface`／`diag_contract.fault_surface`／`diag_contract.exclude` 四键（无节 `.globalconfig` 根级，逗号分隔；exclude 条目 `[环:]前缀=理由@owner`）——机械守卫=`DiagSurfaceScopeTests`（每环 surface ∪ exclude == src 命名空间全集精确相等）。
+Tier 域侧不读配置键（全部 Error 默认，声明即报）。**可诊断性契约声明面例外（#1740 G7 落地）**：`loom_replay.surface`／`diag_contract.surface`／`diag_contract.fault_surface`／`diag_contract.exclude` 四键（无节 `.globalconfig` 根级，逗号分隔；exclude 条目 `[环:]前缀=理由@owner`）+ `diag_contract.functional_static`／`diag_contract.fortest_allowlist`／`diag_contract.testonly_whitelist` 清单键（KTSG035 清单制 + #1762 C/D 桶封闭清单——`DiagSurfaceScanTests` 四向执法）——机械守卫=`DiagSurfaceScopeTests`（每环 surface ∪ exclude == src 命名空间全集精确相等）。
 
 ## 配置纪律（都是踩过的坑）
 
