@@ -45,9 +45,18 @@ jobs:
             exit 1
           fi
 
-          mergeable=$(gh pr view "$PR" -R "$REPO" --json mergeable --jq .mergeable)
+          # mergeable=UNKNOWN = GitHub 可合并性异步计算未完成（瞬态竞态）——退避重试不判死。
+          # 实录 2026-12-05：#1833 PR 创建 5s 后触发，UNKNOWN 被当终态判死留给作者；
+          # 重跑即绿。只有重试耗尽仍非 MERGEABLE 才是真不可合并（冲突/阻塞），留给作者。
+          mergeable="UNKNOWN"
+          for i in 1 2 3 4 5 6; do
+            mergeable=$(gh pr view "$PR" -R "$REPO" --json mergeable --jq .mergeable)
+            [ "$mergeable" = "MERGEABLE" ] && break
+            echo "::warning::mergeable=$mergeable（第 $i/6 次）——GitHub 可合并性计算中，10s 后重试"
+            sleep 10
+          done
           if [ "$mergeable" != "MERGEABLE" ]; then
-            echo "::error::PR 当前不可合并（mergeable=$mergeable）——留给作者处理"
+            echo "::error::PR 当前不可合并（mergeable=$mergeable，已退避 60s）——留给作者处理"
             exit 1
           fi
 
