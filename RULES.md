@@ -67,6 +67,7 @@
 | KTSG036 | 同上（G2 开关只经注册表） | `Environment.GetEnvironmentVariable` 越白名单（`DiagnosticSwitches.cs` + `S3Credentials.cs` 两文件） |
 | KTSG037 | 同上（G3 分配查询只经诊断域） | `GC.Get*Allocated*` 域外直读 |
 | KTSG038 | 同上（G4 后续门——Diag 命名锚） | Diag[A-Z]/Diagnostic[A-Z]/Diagnostics[A-Z] 命名成员域外 internal/public（只喂测试的冒名诊断面；K1 棘轮基线已归零——#1762 收口总账 A 桶清退完毕，无豁免硬门） |
+| KTSG039 | 同上（统一观察面后续门——纯拷贝 With 丢弃） | 裸表达式语句丢弃纯拷贝形态（`this with`）的 `With*` 返回值——装配静默失效（变异型 Builder/void 形态不在射程；#1842 兑现） |
 | ~~KTSG120-122~~ | ~~`KernLab.Tier.CodeGen.Analyzers`~~ | **已退役（2026-10-19，kernlab-loom #157 下沉判例）**——契约真值表族通用化至 `KernLab.Loom.Analyzers` KLSG147-149（TierFsSpecAnalyzer 已删除，Tier 消费 Loom 分析器） |
 
 Tier 域侧不读配置键（全部 Error 默认，声明即报）。**可诊断性契约声明面例外（#1740 G7 落地）**：`loom_replay.surface`／`diag_contract.surface`／`diag_contract.fault_surface`／`diag_contract.exclude` 四键（无节 `.globalconfig` 根级，逗号分隔；exclude 条目 `[环:]前缀=理由@owner`）+ `diag_contract.functional_static`／`diag_contract.fortest_allowlist`／`diag_contract.testonly_whitelist` 清单键（KTSG035 清单制 + #1762 C/D 桶封闭清单——`DiagSurfaceScanTests` 四向执法）——机械守卫=`DiagSurfaceScopeTests`（每环 surface ∪ exclude == src 命名空间全集精确相等）。**过渡账棘轮（2026-12-02 测试消费者平权 #25 P0）**：`fortest_allowlist` 转收缩期棘轮（65→0 只减不增，`diag-ratchet-gate.sh` + `DiagSurfaceScanTests.FortestAllowlistShrinkBaseline` 双保险，P5 键退役）；IVT grant 棘轮（基线 57 只减不增，`ivt-ratchet-gate.sh` + `IvTRatchetTests`）——测试非特权消费者三律（观察/诊断/激发/复现=核心能力各一面唯一正典；测试与产品同面；禁为测试开可见性——提格与 IVT 同罪）随 AGENTS §2.8 入册，终局 IVT=0 使「只喂测试 internal 面」结构性不可能。
