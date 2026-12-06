@@ -19,7 +19,7 @@
 | 前缀 | 产生方 | 段位 | 备注 |
 |---|---|---|---|
 | `KLSG` | `KernLab.Loom.*`（家族编译期层） | 001-099 生成器／100-157 各面增量（含 130-139、147-154 规则分析器）／200-242 Ef 扩展（243-249 预留）／250-259 Http | 通用面，全家族复用 |
-| `KTSG` | `KernLab.Tier.CodeGen(.Analyzers)` | 010-014 / 020-023 / 040-044 生成器／120-122 分析器 | Tier 域专属 |
+| `KTSG` | `KernLab.Tier.CodeGen(.Analyzers)` | 010-014 / 020-023 生成器／031-039 分析器／040-044 生成器（120-122 已退役下沉 KLSG） | Tier 域专属 |
 | `COH` | `KernLab.Cohort.CodeGen` | 001-005 | Cohort 自有（品牌中性；后续如按 `<K><产品码>SG` 统一可改 `KCSG`） |
 
 **段位分配纪律**：同一包内**生成器段与分析器段分离**——Tier 判例：TierFs 分析器占 1xx 段以避开 RingKeyGenerator 的 020 段（曾撞号）。新增规则前先在本页查空段。
@@ -56,32 +56,4 @@
 
 ### KernLab.Tier 域专属（前缀 `KTSG`）
 
-| ID 段 | 产生方 | 规则 |
-|---|---|---|
-| KTSG010-014 | `KernLab.Tier.CodeGen`（TierFsGenerator） | MediumOptions nature／verb、NetworkProtocol key、SpecParam 形态／介质 |
-| KTSG020-023 | `KernLab.Tier.CodeGen`（RingKey／KvStoreGenerator） | RingKey 非 unmanaged、KvStore key／value／formatter |
-| KTSG040-044 | `KernLab.Tier.CodeGen`（ConstantRegistryGenerator） | 重复值／非法 zone 声明／越界／非 partial／值域歧义 |
-| KTSG031-033 | `KernLab.Tier.CodeGen.Analyzers`（ReplaySurfaceAnalyzer——件零可重放面） | 可重放面内时钟直读（决策类迁时钟缝，观测类 `#pragma // 理由`）／随机源直用（身份类迁 `IEntropy` 记录-回放）／线程池原语（Task.Run／new Thread／ThreadPool.*）——执法域=`.globalconfig loom_replay.surface` 声明面（14 前缀，#1740 G7 扩面）；豁免 pragma 理由必填（观测类／域外／工具三类） |
-| KTSG034 | `KernLab.Tier.CodeGen.Analyzers`（ClosureDisciplineAnalyzer） | 闭环纪律：禁 `ConfigureAwait(false)` 落地 |
-| KTSG035 | `KernLab.Tier.CodeGen.Analyzers`（DiagnosticsContractAnalyzer——G1 诊断写面只经 Hub） | 诊断域外 static 数值字段/数组元素原子写（Interlocked/Volatile.Write）——**清单制执法**（`diag_contract.functional_static` 封闭清单，诊断命名射程，零豁免——2026-12-01 裁定：功能豁免=永久化失效口不允许） |
-| KTSG036 | 同上（G2 开关只经注册表） | `Environment.GetEnvironmentVariable` 越白名单（`DiagnosticSwitches.cs` + `S3Credentials.cs` 两文件） |
-| KTSG037 | 同上（G3 分配查询只经诊断域） | `GC.Get*Allocated*` 域外直读 |
-| KTSG038 | 同上（G4 后续门——Diag 命名锚） | Diag[A-Z]/Diagnostic[A-Z]/Diagnostics[A-Z] 命名成员域外 internal/public（只喂测试的冒名诊断面；K1 棘轮基线已归零——#1762 收口总账 A 桶清退完毕，无豁免硬门） |
-| KTSG039 | 同上（统一观察面后续门——纯拷贝 With 丢弃） | 裸表达式语句丢弃纯拷贝形态（`this with`）的 `With*` 返回值——装配静默失效（变异型 Builder/void 形态不在射程；#1842 兑现） |
-| ~~KTSG120-122~~ | ~~`KernLab.Tier.CodeGen.Analyzers`~~ | **已退役（2026-10-19，kernlab-loom #157 下沉判例）**——契约真值表族通用化至 `KernLab.Loom.Analyzers` KLSG147-149（TierFsSpecAnalyzer 已删除，Tier 消费 Loom 分析器） |
-
-Tier 域侧不读配置键（全部 Error 默认，声明即报）。**可诊断性契约声明面例外（#1740 G7 落地）**：`loom_replay.surface`／`diag_contract.surface`／`diag_contract.fault_surface`／`diag_contract.exclude` 四键（无节 `.globalconfig` 根级，逗号分隔；exclude 条目 `[环:]前缀=理由@owner`）+ `diag_contract.functional_static`／`diag_contract.fortest_allowlist`／`diag_contract.testonly_whitelist` 清单键（KTSG035 清单制 + #1762 C/D 桶封闭清单——`DiagSurfaceScanTests` 四向执法）——机械守卫=`DiagSurfaceScopeTests`（每环 surface ∪ exclude == src 命名空间全集精确相等）。**过渡账棘轮（2026-12-02 测试消费者平权 #25 P0）**：`fortest_allowlist` 转收缩期棘轮（65→0 只减不增，`diag-ratchet-gate.sh` + `DiagSurfaceScanTests.FortestAllowlistShrinkBaseline` 双保险，P5 键退役）；IVT grant 棘轮（基线 57 只减不增，`ivt-ratchet-gate.sh` + `IvTRatchetTests`）——测试非特权消费者三律（观察/诊断/激发/复现=核心能力各一面唯一正典；测试与产品同面；禁为测试开可见性——提格与 IVT 同罪）随 AGENTS §2.8 入册，终局 IVT=0 使「只喂测试 internal 面」结构性不可能。
-
-## 配置纪律（都是踩过的坑）
-
-1. **键必须落在 `.globalconfig`（`is_global = true`）或 `.editorconfig` 的节内。** 写在 `.editorconfig` 任何节头**之前**的"无节键"被 Roslyn **静默忽略**——Tier 的家族规则曾因此长期不执法（2026-09-27 实测：无节键 0 命中／移入 `[*]` 节 2 命中）。
-2. **严重级按路径分段声明**：生产代码 `error`，测试／探针／基准可 `none`（同步测试等 Task 完成是测试惯用法）。
-3. **受控豁免用 `#pragma warning disable <ID>` 并注明理由**（治理原语内核的同步等待、受控丢弃属此类）。**改名时必须同步 pragma 里的 ID**——否则豁免静默失效、规则重新报警（Tier 判例：22 个文件的 pragma 未随改名更新）。
-4. **新增规则两步**：①产生包内 `AnalyzerReleases.{Shipped,Unshipped}.md` 登记（RS2008 门；RS2007 非确定性误报可带理由豁免）；②本页补一行并声明段位。
-5. **登记对账自动护栏**：`KernLab.Loom` 测试门校验"源码实际 ID ↔ 登记表"一一对应、跨面不撞号、ID 必为 `KLSG`+三位数字（判例：Loom 早期四份登记被覆盖回 Tier 内容、Cli 段格式化笔误出过 `KLSG0554`）。产品仓域专属诊断建议照建同款门。
-6. **源文件组织与行数门（Loom 判例，#160——建议各仓照建）**：生成器统一四相组织（管线入口／Model／Rules／Emit）并按相拆 partial；新源文件 ≤500 行，存量 >800 行登记 allowlist 并排期拆分（只减不增）。机械门：`SourceOrganizationGateTests`（新文件超限即红、allowlist 未收口即红）。规范：[Loom 源文件组织规范](https://github.com/kernlab-dev/kernlab-loom/blob/dev/docs/dev/source-organization.md)。
-
-## 相关
-
-- 生成器开发 SDK 与约定：[KernLab.Loom](https://github.com/kernlab-dev/kernlab-loom)
-- 面向包消费者的工程口径：[SECURITY.md](SECURITY.md) ／ [SUPPORT.md](SUPPORT.md)
+内部段位（不跨仓库）——逐 ID 判据登记在域仓库内部：kernlab-tier `docs/rules/coding.md` §8 与各分析器 `AnalyzerReleases`（段位分配见上方家族账本行）。
