@@ -175,7 +175,11 @@
 | `python_version` | `3.13` | `preinstalled` 模式断言可解析 |
 | `uv_version` | `0.13.15` | `setup` 模式 setup-uv 版本 |
 | `python_lint_command` | `ruff check .` | venv 内无该工具时显式跳过（notice，不假绿） |
+| `python_format_command` | `ruff format --check .` | 同上 |
+| `python_type_command` | `mypy src` | 同上 |
 | `python_test_command` | `pytest -q` | 同上 |
+
+执行顺序：`uv sync → format → lint → type → test`。
 
 依赖同步：存在 `uv.lock` → `uv sync --frozen`；否则 `uv sync`。
 

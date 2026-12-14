@@ -107,10 +107,18 @@ on:
         description: 'python 栈：setup 模式 setup-uv 版本'
         type: string
         default: '0.13.15'
+      python_format_command:
+        description: 'python 栈：格式检查命令（venv 无该工具时显式跳过）'
+        type: string
+        default: 'ruff format --check .'
       python_lint_command:
         description: 'python 栈：lint 命令（venv 无该工具时显式跳过）'
         type: string
         default: 'ruff check .'
+      python_type_command:
+        description: 'python 栈：类型检查命令（venv 无该工具时显式跳过）'
+        type: string
+        default: 'mypy src'
       python_test_command:
         description: 'python 栈：测试命令（venv 无该工具时显式跳过）'
         type: string
@@ -291,7 +299,9 @@ jobs:
         shell: bash
         env:
           PROJECT_DIR: ${{ inputs.python_project_path }}
+          PY_FORMAT: ${{ inputs.python_format_command }}
           PY_LINT: ${{ inputs.python_lint_command }}
+          PY_TYPE: ${{ inputs.python_type_command }}
           PY_TEST: ${{ inputs.python_test_command }}
         run: |
           set -e
@@ -314,7 +324,9 @@ jobs:
               echo "::notice::venv 无 $tool——跳过：$cmd"
             fi
           }
+          if [ -n "$PY_FORMAT" ]; then run_tool "$PY_FORMAT"; fi
           if [ -n "$PY_LINT" ]; then run_tool "$PY_LINT"; fi
+          if [ -n "$PY_TYPE" ]; then run_tool "$PY_TYPE"; fi
           if [ -n "$PY_TEST" ]; then run_tool "$PY_TEST"; fi
 
       - name: Go 构建与测试
