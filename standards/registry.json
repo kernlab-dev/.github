@@ -844,6 +844,139 @@
       "status": "ACTIVE"
     },
     {
+      "id": "PY-101",
+      "level": "MUST",
+      "title": "类型注解",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-102",
+      "level": "MUST",
+      "title": "异常处理",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-103",
+      "level": "MUST",
+      "title": "资源管理",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-104",
+      "level": "MUST",
+      "title": "并发与异步",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-105",
+      "level": "MUST",
+      "title": "依赖与打包",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-106",
+      "level": "MUST",
+      "title": "配置与密钥",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-107",
+      "level": "MUST",
+      "title": "日志",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-108",
+      "level": "MUST",
+      "title": "CLI 与脚本",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-109",
+      "level": "MUST",
+      "title": "输入与反序列化安全",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-110",
+      "level": "MUST",
+      "title": "导入与副作用",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-301",
+      "level": "MUST",
+      "title": "模型与产物",
+      "volume": "lang/python/ml.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-302",
+      "level": "MUST",
+      "title": "设备与批处理",
+      "volume": "lang/python/ml.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-303",
+      "level": "MUST",
+      "title": "可复现",
+      "volume": "lang/python/ml.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-304",
+      "level": "MUST",
+      "title": "长任务与资源",
+      "volume": "lang/python/ml.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-305",
+      "level": "MUST",
+      "title": "数据边界",
+      "volume": "lang/python/ml.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-201",
+      "level": "MUST",
+      "title": "测试形态",
+      "volume": "lang/python/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-202",
+      "level": "MUST",
+      "title": "时间与并发等待",
+      "volume": "lang/python/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-203",
+      "level": "MUST",
+      "title": "集成门",
+      "volume": "lang/python/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-204",
+      "level": "MUST",
+      "title": "覆盖率与基准",
+      "volume": "lang/python/testing.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "GO-101",
       "level": "MUST",
       "title": "错误处理",
