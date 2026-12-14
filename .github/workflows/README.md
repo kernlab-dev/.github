@@ -54,7 +54,7 @@
 
 1. 全仓扫描 4 个旧名（含 `dev` 与 `main`）：`reusable-ci.yml@`、`reusable-release.yml@`、`reusable-policy-check.yml@`、`reusable-docs-deploy.yml@`。
 2. 若只剩钉 SHA 引用 → 直接删；仍见移动引用 → 先完成该仓的 `dev→main` 同步。
-3. 删除文件后更新本表、`CI-GATE.md` 的节点注册表与 `.github-private/CI-INFRA.md` §10。
+3. 删除文件后更新本表、`CI-GATE.md` 的节点注册表与 `.github-private/governance/LEDGER.md` §4。
 
 ## 5. 模板
 

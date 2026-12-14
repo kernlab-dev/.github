@@ -1,12 +1,12 @@
 # 分支管理规范
 
 > **文档类型**：规范｜**状态**：生效｜**所有者**：发布/运维 owner｜**适用**：kernlab-dev 全部代码仓
-> **关联**：`ops.md`（CI 门禁）、[`VERSIONING.md`](../../VERSIONING.md)（对外版本承诺）、`.github-private/RELEASE.md`（发布操作）
+> **关联**：`ops.md`（CI 门禁）、[`VERSIONING.md`](../../VERSIONING.md)（对外版本承诺）、`.github-private/ops/RELEASE.md`（发布操作）
 
 ## 1. 目的与范围
 
 本册规定**双线分支模型的公共不变量**：长期分支、分支类型、合并矩阵、直推禁令、Tag 归属、发布流转、文档快速通道与 CI 时长约束。
-内部例外登记、发布操作步骤与凭据细节属内部运维，正典在 `.github-private`（`BRANCHING.md` / `RELEASE.md`）；本册是其公共模型层，两者冲突时以本册的模型条款为准。
+内部例外登记、发布操作步骤与凭据细节属内部运维，正典在 `.github-private`（`ops/BRANCHING.md` / `ops/RELEASE.md`）；本册是其公共模型层，两者冲突时以本册的模型条款为准。
 
 ## 2. 规则索引
 

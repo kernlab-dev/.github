@@ -36,9 +36,9 @@
 ## 5. 版本、发布与支持
 
 - 分支模型（双线：`main` 发布线 + `dev` 集成线）见 [`standards/core/branching.md`](standards/core/branching.md)；对外版本与兼容承诺：[`VERSIONING.md`](VERSIONING.md)。
-- 内部例外登记、发布操作与 CI 资源：`.github-private` 的 `BRANCHING.md` / `RELEASE.md` / `CI-INFRA.md`；门禁模型见 [`CI-GATE.md`](CI-GATE.md)。
+- 内部例外登记、发布操作与 CI 资源：`.github-private` 的 `ops/BRANCHING.md` / `ops/RELEASE.md` / `ops/CI-INFRA.md`；门禁模型见 [`CI-GATE.md`](CI-GATE.md)。
 - 安全报告：[`SECURITY.md`](SECURITY.md)；支持渠道：[`SUPPORT.md`](SUPPORT.md)。
 
 ## 6. 产品族消费纪律
 
-Tier 产品族的消费纪律（存储结构、IO 抽象、生成器复用等）属产品域规则，见成员仓 `.github-private/TIER.md` 与对应仓 `AGENTS.md`；本文不复制。
+Tier 产品族的消费纪律（存储结构、IO 抽象、生成器复用等）属产品域规则，见成员仓 `.github-private/domain/TIER.md` 与对应仓 `AGENTS.md`；本文不复制。
