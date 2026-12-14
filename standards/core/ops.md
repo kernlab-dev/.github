@@ -14,7 +14,7 @@
 |---|---|---|---|
 | OPS-001 | MUST | 单入口 `gate.yml`；触发/分层/时限/快速通道/tag 发布 | workflow 注册表 |
 | OPS-002 | MUST | 长稳与压测走专用机；凭据只从环境变量读、最小权限 | 专用机记录/CI secrets |
-| OPS-003 | MUST | 集成分支/发布分支/预发布 tag/GA tag/hotfix 语义 | Branch/Tag/Policy |
+| OPS-003 | MUST | 分支与发布：模型见 `branching.md`；仓库侧按模型接线 | Branch/Tag/Policy |
 | OPS-004 | MUST | 仓标准成熟度 C0–C4 登记并可核查 | LEDGER/仓 AGENTS |
 | OPS-005 | MUST | 规范自检作为门：编号登记、结构、禁叙事 | standards-check 门 |
 
@@ -41,10 +41,10 @@
 ### OPS-003 分支与发布
 
 - **级别**：MUST
-- **规则**：`dev` 为集成分支，功能分支从 `dev` 创建并经 PR 回合；`main` 为发布线，只接收 `dev` 与 `hotfix/*`；禁止直接 push `main`/`dev`；预发布 tag 只能从 `dev` 可达提交打，GA tag 只能从 `main` 可达提交打；tag 不可移动、删除或重打，错误版本发新补丁；hotfix 修复后必须回灌 `dev`。
-- **理由**：分支与 tag 错位会发错版本且不可追溯。
-- **检查**：Tag 可达性策略；PR base；发布检查单。
-- **例外**：规则正典仓的纯文档改动可直推 `main`，详见 BRANCHING。
+- **规则**：分支模型（双线、分支类型、合并矩阵、直推禁令、Tag 归属、发布流转、快速通道）以 [`branching.md`](branching.md) 为准，本册不复述；发布操作细节（版本改动、检查单、凭据）见内部发布文档。仓库侧必须保证入口 workflow 与策略节点按分支模型接线。
+- **理由**：分支模型单源可避免规则漂移；仓库侧接线是模型落地的唯一保证。
+- **检查**：入口 workflow 的触发与 PR base；Tag 可达性策略；发布检查单。
+- **例外**：见 `branching.md` BR-009 例外登记。
 - **判例**：各仓 `docs/cases/` 索引。
 
 ### OPS-004 标准成熟度

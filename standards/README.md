@@ -10,7 +10,7 @@
 
 | 层 | 内容 | 位置 | 例子 |
 |---|---|---|---|
-| **L0 核心** | 语言无关：架构、开发、编码原则、测试、审查、安全、性能、文档、运维 | `standards/core/` | `ARCH-003` 依赖单向 |
+| **L0 核心** | 语言无关：架构、开发、编码原则、测试、审查、安全、性能、文档、运维、分支 | `standards/core/` | `ARCH-003` 依赖单向 |
 | **L1 语言包** | 落地差异：工具链、工程布局、静态规则、惯用法、反模式、测试框架、CI 命令 | `standards/lang/<lang>/` | `CS-105` 层间 IVT 禁令 |
 | **L2 仓域** | 本仓架构红线、领域不变量、本仓判例 | 各仓 `AGENTS.md` + `docs/rules/` | 五环、KV、raft |
 | **L3 门禁** | 可执行检查：门禁工作流、格式化/lint/类型检查、规范自检 | `.github/workflows/`、`standards/tools/` | `v10-ci`、`v50-standards` |
@@ -41,6 +41,7 @@
 | 性能/容量 | `PERF` | `core/performance.md` |
 | 文档 | `DOC` | `core/documentation.md` |
 | 运维/发布 | `OPS` | `core/ops.md` |
+| 分支管理 | `BR` | `core/branching.md` |
 | C# 落地 | `CS` | `lang/csharp/*.md` |
 | TypeScript/Web 落地 | `TS` | `lang/typescript/*.md` |
 | Python 落地 | `PY` | `lang/python/*.md` |

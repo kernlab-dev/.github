@@ -102,6 +102,69 @@
       "status": "ACTIVE"
     },
     {
+      "id": "BR-001",
+      "level": "MUST",
+      "title": "双线不变量",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-002",
+      "level": "MUST",
+      "title": "分支类型与来源",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-003",
+      "level": "MUST",
+      "title": "合并矩阵",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-004",
+      "level": "MUST",
+      "title": "直推禁令",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-005",
+      "level": "MUST",
+      "title": "Tag 归属",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-006",
+      "level": "MUST",
+      "title": "发布流转",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-007",
+      "level": "MUST",
+      "title": "文档快速通道",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-008",
+      "level": "MUST",
+      "title": "CI 时长约束",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-009",
+      "level": "MUST",
+      "title": "例外登记",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "CODE-001",
       "level": "MUST",
       "title": "注释纪律",

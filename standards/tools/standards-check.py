@@ -35,6 +35,7 @@ CORE_AREAS = {
     "performance.md": "PERF",
     "documentation.md": "DOC",
     "ops.md": "OPS",
+    "branching.md": "BR",
 }
 LANG_AREAS = {
     "csharp": "CS",
