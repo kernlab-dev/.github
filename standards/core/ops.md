@@ -1,12 +1,12 @@
 # 运维与发布规范
 
 > **文档类型**：规范｜**状态**：生效｜**所有者**：发布/运维 owner｜**适用**：CI 门禁、云上验证、分支与发布、标准成熟度
-> **关联**：`.github-private/ops/CI-INFRA.md`、`.github-private/ops/BRANCHING.md`、`.github-private/ops/RELEASE.md`、`testing.md`、`performance.md`
+> **关联**：`.github-private/ops/ci/README.md`、`.github-private/ops/BRANCHING.md`、`.github-private/ops/RELEASE.md`、`testing.md`、`performance.md`
 
 ## 1. 目的与范围
 
 本册约束**仓库侧的 CI 门禁、云上验证与凭据、分支与发布纪律、标准成熟度与自检门**。
-机群容量、运维值班、自愈与监控细节属内部运维，正典在 `.github-private/ops/CI-INFRA.md`，本册只写仓库必须遵守的条款。
+机群容量、运维值班、自愈与监控细节属内部运维，正典在 `.github-private/ops/ci/README.md`，本册只写仓库必须遵守的条款。
 
 ## 2. 规则索引
 
@@ -85,4 +85,4 @@
 
 ## 5. 关联与边界
 
-机群、自愈、监控与排障见 `.github-private/ops/CI-INFRA.md`；门禁节点与路由见 `CI-GATE.md`；分支细节见 `.github-private/ops/BRANCHING.md`；发布细节见 `.github-private/ops/RELEASE.md`。
+机群、自愈、监控与排障见 `.github-private/ops/ci/README.md`；门禁节点与路由见 `CI-GATE.md`；分支细节见 `.github-private/ops/BRANCHING.md`；发布细节见 `.github-private/ops/RELEASE.md`。
