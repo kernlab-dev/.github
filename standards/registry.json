@@ -842,6 +842,111 @@
       "title": "测试非特权",
       "volume": "lang/csharp/testing.md",
       "status": "ACTIVE"
+    },
+    {
+      "id": "GO-101",
+      "level": "MUST",
+      "title": "错误处理",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-102",
+      "level": "MUST",
+      "title": "context 纪律",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-103",
+      "level": "MUST",
+      "title": "并发与 goroutine 生命周期",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-104",
+      "level": "MUST",
+      "title": "包边界",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-105",
+      "level": "MUST",
+      "title": "装配与全局状态",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-106",
+      "level": "MUST",
+      "title": "日志与输出",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-107",
+      "level": "MUST",
+      "title": "资源与关闭",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-108",
+      "level": "MUST",
+      "title": "依赖与生成",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-301",
+      "level": "MUST",
+      "title": "HTTP 服务",
+      "volume": "lang/go/service.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-302",
+      "level": "MUST",
+      "title": "存储与迁移",
+      "volume": "lang/go/service.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-303",
+      "level": "MUST",
+      "title": "输入与路径安全",
+      "volume": "lang/go/service.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-201",
+      "level": "MUST",
+      "title": "测试形态",
+      "volume": "lang/go/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-202",
+      "level": "MUST",
+      "title": "时间与并发等待",
+      "volume": "lang/go/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-203",
+      "level": "MUST",
+      "title": "集成门",
+      "volume": "lang/go/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-204",
+      "level": "MUST",
+      "title": "基准",
+      "volume": "lang/go/testing.md",
+      "status": "ACTIVE"
     }
   ]
 }
