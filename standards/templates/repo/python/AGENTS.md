@@ -7,11 +7,13 @@
 ## ⚠️ 执行铁律（每次操作前必查——违反任何一条 = 立即停止并纠正）
 
 1. **开工前**：按任务域查 §4 硬门槛表，读对应规则全文再动手。
-2. **改代码后本地全门**：`uv run ruff format --check . && uv run ruff check . && uv run mypy src && uv run pytest`——全绿才能提交。
-3. **依赖变更**：用 `uv add` / `uv lock`，`uv.lock` 必须随提交入库；禁止裸 `pip install`。
-4. **发现卡死/挂死**：先取证（栈、日志、`py-spy dump`）再终止；禁止先杀后取证。
-5. **严禁**：为过 CI 跳过测试、删除断言、放宽阈值；环境标签不得替代根因。
+2. **分支**：从 `dev` 拉短分支（`feat/fix/docs/chore/*`），PR 回 `dev`；禁止直推 `main`/`dev`。
+3. **改代码后本地全门**：`uv run ruff format --check . && uv run ruff check . && uv run mypy src && uv run pytest`——全绿才能提交。
+4. **依赖变更**：用 `uv add` / `uv lock`，`uv.lock` 必须随提交入库；禁止裸 `pip install`。
+5. **长跑/卡死**：长跑前清场；卡死先取证（栈、日志、`py-spy dump`）再终止，禁止先杀后取证。
 6. **提交前**：本地过格式化/lint/类型/测试；PR 描述含变更、验证、影响面与回滚。
+7. **规范改动**：跑 `standards-check`（v50）；新增规则先在 `registry.json` 登记编号。
+8. **严禁**：为过 CI 跳过测试、删除断言、放宽阈值；环境标签不得替代根因。
 
 ## 1. 项目速览
 
@@ -57,10 +59,21 @@
 | 安全 | `standards/core/security.md` + `standards/lang/python/coding.md` PY-109 | 威胁模型；密钥只环境变量；路径根内校验；禁 pickle/shell |
 | 性能 | `standards/core/performance.md` | 基准可复现；多轮分布；阈值登记；三态判定 |
 | 文档 | `standards/core/documentation.md` | 类型落位；规范无叙事；公开面不链内部 |
-| CI/发布 | `standards/core/ops.md` + `CI-GATE.md` | gate 单入口；30 分钟上限；tag 发布 |
+| 分支/发布 | `standards/core/branching.md` + `standards/core/ops.md` + `CI-GATE.md` | 双线分支；tag 归属；gate 单入口；30 分钟上限 |
+| 规范自检 | `standards/core/ops.md` OPS-005 | 规则编号已登记；`standards-check`（v50）通过 |
 | <本仓域规则> | `docs/rules/<域>.md` | <本仓专有红线> |
 
-## 5. 判例
+## 5. 标准成熟度
+
+| 级别 | 判据 |
+|---|---|
+| C0 | 本文件（门表 + 规则源指针） |
+| C1 | 引用的规则编号全部在 `registry.json` 登记 |
+| C2 | `pyproject.toml` + `uv.lock` + ruff/mypy/pytest 配置在位 |
+| C3 | CI 执行 format/lint/type/test |
+| C4 | 覆盖率/类型覆盖/依赖棘轮在位 |
+
+## 6. 判例
 
 正文 `docs/cases/`，唯一索引 = `docs/cases/README.md`。
 新判例手续：dated 正文 + README 加行 + 对应规则册补条款——**不在本文件堆判例叙事**。

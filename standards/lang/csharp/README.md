@@ -73,9 +73,17 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | `testing.md` | xUnit 形态、超时与取证、套件分层、介质切换、基准、测试特权 | `CS-201`–`CS-206` |
 | `diagnostics.md` | .NET 标准观测栈：`ILogger` / `ActivitySource` / `Meter` / OpenTelemetry、健康检查、零依赖桥接 | `CS-301`–`CS-306` |
 | `diagnostics-ids.md` | 诊断 ID 段位注册表（KLSG / KTSG / COH）与配置键 | 注册表 |
-| `docfx-template/` | .NET 文档站模板（样式/导航/构建/发布） | 模板 |
 
-## 7. 与核心册的映射
+## 7. 文档站
+
+公开文档站（.NET/docfx）模板在 [`templates/docs-site/dotnet-docfx/`](../../templates/docs-site/dotnet-docfx/)：
+
+- **适用**：.NET 产品仓 `docs-site/`——docfx metadata 依赖 csproj 与 dll 旁的 XML 注释。
+- **内容**：`docfx.json` / `main.css` / `toc.yml` / `index.md`，附接入步骤与反模式表。
+- **发布**：gate 的 `w10-docs-deploy` 节点构建并触发文档站聚合。
+- 非 .NET 栈的文档站生成器在各自语言包登记，不使用本模板。
+
+## 8. 与核心册的映射
 
 | 核心条款 | C# 落地 |
 |---|---|
@@ -88,7 +96,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | TEST-002 超时与取证 | 300 秒硬超时 + dump/栈工具（CS-202） |
 | DIAG 观测 | .NET 标准观测栈（CS-301–306）；零依赖仓按 CS-306 登记桥接 |
 
-## 8. 成熟度目标
+## 9. 成熟度目标
 
 | 级别 | C# 仓判据 |
 |---|---|
