@@ -63,6 +63,7 @@
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
+| `v50-standards` | 规范自检（编号登记 / 册结构 / 禁叙事 / 链接） | `ubuntu-latest` | `reusable-v50-standards.yml` |
 | `m10-docs-merge` | 快速通道 squash 合并 + 删临时分支 | `ubuntu-latest` | `reusable-m10-docs-merge.yml` |
 | `r10-release` | 发布管线（build → pack → publish） | `ubuntu-latest` | `reusable-r10-release.yml` |
 | `w10-docs-deploy` | 文档站构建 → 聚合 → 上站 | `ubuntu-latest` | `reusable-w10-docs-deploy.yml` |
@@ -78,6 +79,7 @@
 | `v20-extension` | `e10` 绿 ∧ `v10` 绿 ∧ `pull_request` | 按仓 |
 | `v30-docs` | `e10` 绿 ∧ `docs_only=true` ∧ `docs/* → dev` | `ubuntu-latest` |
 | `v40-heavy` | `e10` 绿 ∧（`schedule` ∨ `dispatch` ∨ `push main`） | `linux-l` / `linux-h` |
+| `v50-standards` | `e10` 绿 ∧ `¬schedule` ∧ `¬tag` | `ubuntu-latest` |
 | `m10-docs-merge` | `v30` 绿 ∧ 快速通道 ∧ 非 draft | `ubuntu-latest` |
 | `r10-release` | `push` ∧ tag `v*` | `ubuntu-latest` |
 | `w10-docs-deploy` | `push main`（内部再判参数与文档路径） | `ubuntu-latest` |
@@ -217,6 +219,17 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 
 运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 RELEASE.md §10。
 
+### 7.10 `v50-standards`
+
+| 输入 | 缺省 | 语义 |
+|---|---|---|
+| `mode` | `auto` | `corpus`（仓内有 `standards/`）/ `refs`（仓内有 `docs/rules/`）/ `auto` 自动判定 |
+
+- `corpus`：执行 `standards/tools/standards-check.py`——元数据块、规则索引与正文一致、编号唯一且已登记、禁日期与叙事、相对链接可达。
+- `refs`：拉取组织 `standards/registry.json`，校验仓内 `docs/rules/**` 出现的规则编号全部已登记；未登记即红。
+- 无规范语料（既无 `standards/` 也无 `docs/rules/`）→ notice 跳过，不假绿。
+- 规则正典仓 `kernlab-dev/.github` 无产品入口，使用独立自检工作流 `standards-selfcheck.yml` 调本节点；该仓不受 INV-1 单入口约束。
+
 ## 8. 工具链契约
 
 | 项 | 规定 |
@@ -263,6 +276,7 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 6. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
 7. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
 8. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
+9. 启用 `v50-standards`（建议缺省开启）；规则正典仓用 `standards-selfcheck.yml` 自检。
 
 ## 附录 B 判例索引
 

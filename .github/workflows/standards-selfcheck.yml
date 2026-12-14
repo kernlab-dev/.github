@@ -1,0 +1,25 @@
+name: standards-selfcheck
+
+# 规则正典仓自检（本仓非产品仓，无产品 gate；不受 CI-GATE INV-1 的单入口约束）。
+# 调用组织 v50-standards 的 corpus 模式，校验规范册结构、编号登记、禁叙事与链接。
+on:
+  pull_request:
+    paths:
+      - 'standards/**'
+      - '.github/workflows/reusable-v50-standards.yml'
+      - '.github/workflows/standards-selfcheck.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'standards/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standards:
+    name: 规范自检
+    uses: ./.github/workflows/reusable-v50-standards.yml
+    with:
+      mode: corpus

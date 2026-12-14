@@ -1,0 +1,78 @@
+name: v50-standards
+
+# 规范自检（workflow_call）：规则编号登记、规范册结构、禁叙事与链接可达。
+# 规范：CI-GATE.md §7.10。
+# 两种模式：
+#   corpus——调用仓含 standards/（规则正典仓）：跑 standards-check 全量校验；
+#   refs  ——调用仓含 docs/rules/（产品仓）：校验本地规则编号均在 registry.json 登记。
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: 'auto | corpus | refs（auto：有 standards/ 用 corpus，有 docs/rules/ 用 refs）'
+        type: string
+        default: 'auto'
+
+permissions:
+  contents: read
+
+jobs:
+  standards:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 规范自检
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -e
+          mode="$MODE"
+          if [ "$mode" = "auto" ]; then
+            if [ -f standards/tools/standards-check.py ]; then
+              mode=corpus
+            elif [ -d docs/rules ]; then
+              mode=refs
+            else
+              echo "::notice::未发现 standards/ 或 docs/rules/——本仓无规范语料，跳过"
+              exit 0
+            fi
+          fi
+          echo "模式：$mode"
+
+          if [ "$mode" = "corpus" ]; then
+            python3 standards/tools/standards-check.py
+            exit 0
+          fi
+
+          # refs：本地规则编号必须在组织登记表中
+          curl -fsSL --retry 3 --max-time 60 \
+            https://raw.githubusercontent.com/kernlab-dev/.github/main/standards/registry.json \
+            -o /tmp/registry.json
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+
+          registry = json.load(open("/tmp/registry.json", encoding="utf-8"))
+          known = {r["id"] for r in registry["rules"] if r.get("status") != "DEPRECATED"}
+          id_re = re.compile(r"\b([A-Z]{2,4}-\d{3})\b")
+
+          files = sorted(pathlib.Path("docs/rules").rglob("*.md"))
+          if not files:
+              print("::notice::docs/rules 为空，跳过")
+              sys.exit(0)
+
+          unregistered, seen = set(), set()
+          for p in files:
+              for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                  for rid in id_re.findall(line):
+                      seen.add(rid)
+                      if rid not in known:
+                          unregistered.add(f"{p}:{i}: {rid}")
+          if unregistered:
+              for item in sorted(unregistered):
+                  print(f"::error::规则编号未登记——{item}")
+              sys.exit(1)
+          print(f"refs 模式通过：{len(files)} 个规则文件，{len(seen)} 个编号均已登记")
+          PY
