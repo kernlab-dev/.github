@@ -8,7 +8,7 @@
    **不会**出现在文件浏览器、git 历史、克隆与下载里——它们是隐形的回退。
 3. **组织公共文档**：[`ENGINEERING.md`](ENGINEERING.md)（工程纪律公共索引）、
    [`VERSIONING.md`](VERSIONING.md)（对外版本与兼容性承诺）。
-   .NET 文档站模板在 [`standards/lang/csharp/docfx-template/`](standards/lang/csharp/docfx-template/)；
+   .NET 文档站模板在 [`standards/templates/docs-site/dotnet-docfx/`](standards/templates/docs-site/dotnet-docfx/)；
    诊断 ID 注册表已移入 [`standards/lang/csharp/diagnostics-ids.md`](standards/lang/csharp/diagnostics-ids.md)，
    根 [`RULES.md`](RULES.md) 保留指引页。
 
