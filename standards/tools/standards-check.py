@@ -158,6 +158,8 @@ def main() -> int:
 
         if not any(META.match(line) for line in lines):
             errors.append(f"{rel}: 缺少元数据块（> **文档类型**）")
+        meta_line = next((line for line in lines if META.match(line)), "")
+        is_registry = "注册表" in meta_line
 
         for line_no, line in enumerate(lines, 1):
             if DATE.search(line):
@@ -171,6 +173,11 @@ def main() -> int:
         rows, heads = parse_volume(path)
         row_ids = [r[0] for r in rows]
         head_ids = [h[0] for h in heads]
+
+        if is_registry:
+            # 注册表只查元数据/叙事/链接，不要求规则索引结构
+            errors.extend(check_links(path))
+            continue
 
         if not rows:
             errors.append(f"{rel}: 未解析到规则索引表")

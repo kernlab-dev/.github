@@ -1,11 +1,12 @@
-# KernLab docfx 标准模板
+# KernLab docfx 标准模板（.NET 文档站）
 
-> 本目录是 KernLab 家族**文档站标准模板**，从 KernLab.Tier 文档站（首个踩坑走通的实例）提炼。
-> 目标：新产品文档站**照抄即对**——样式、导航、构建、发布与 docs.kernlab.dev 家族站完全一致，
-> 不再重踩 Tier 踩过的坑。
+> 本目录是 **.NET/docfx 文档站**的标准模板，从 KernLab.Tier 文档站（首个走通的实例）提炼。
+> 目标：.NET 产品文档站**照抄即对**——样式、导航、构建、发布与 docs.kernlab.dev 家族站一致。
+> **范围**：仅 .NET/docfx；其它语言栈的文档站方案不在本模板范围，规则见
+> [`../standards/core/documentation.md`](../standards/core/documentation.md)。
 >
-> 配套：家族内部发布规则 `.github-private/DOC-PUBLISH.md`（接入五步/校验清单）、
-> 编写规则 `.github-private/DOC-GUIDE.md`、模板 `templates/`。
+> 配套：文档编写与发布流程由组织内部维护（成员可见）；公开规则见
+> [`../standards/core/documentation.md`](../standards/core/documentation.md)、模板 [`../standards/templates/`](../standards/templates/)。
 
 ## 文件清单
 
@@ -15,7 +16,7 @@
 | [`main.css`](main.css) | 全家族统一样式（navbar 收紧/landing hero/卡片柔和色阶/TOC 宽度/footer） | 原样复制到 `docs-site/main.css`，**不要改**——家族一致性优先 |
 | [`toc.yml`](toc.yml) | 顶部导航骨架 | 复制后按产品章节改名改链接 |
 | [`index.md`](index.md) | landing 页骨架（hero + 特性卡 + 文档导航 + 快速链接——Tier/Traffic 同款实态） | 复制后填产品名/简介/卡片，文档导航按顶导分类补全 |
-| [`../workflow-templates/docs-deploy.yml`](../workflow-templates/docs-deploy.yml) | CI 模板（构建→artifact→触发聚合） | 新建仓可在 Actions 页直接选用；存量仓复制到 `.github/workflows/` |
+| [`../workflow-templates/gate.yml`](../workflow-templates/gate.yml) | CI 入口模板（`w10-docs-deploy` 节点：构建→artifact→触发聚合） | 新建仓从 Actions 页实例化；文档站参数在 gate 的 `w10-docs-deploy` 节点配置 |
 
 ## 快速开始（新产品接入）
 
