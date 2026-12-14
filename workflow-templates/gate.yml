@@ -43,8 +43,17 @@ jobs:
           !(needs.e20-triage.outputs.docs_only == 'true' &&
             startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev') }}
     uses: kernlab-dev/.github/.github/workflows/reusable-v10-ci.yml@main
-    # ★简单仓零参数零槽位文件（缺省=自动发现 sln + tests/*/*.csproj 逐个顺序跑）
-    # 偏离缺省时才加 with（runner/test_solution/test_filter…，全量参数见 CI-GATE §8）
+    # ★简单 .NET 仓零参数（缺省=自动发现 sln + tests/*/*.csproj 逐个顺序跑）
+    # 多栈仓（多语言门禁，执行顺序固定 node → python → go → dotnet）：
+    # with:
+    #   stacks: 'node,python,dotnet'
+    #   node_project_path: 'src/ui'
+    #   python_project_path: 'ml'
+    # 自建机（工具链预装、作业内不下载）：
+    # with:
+    #   runner: linux-h
+    #   toolchain_mode: preinstalled
+    # 全量参数见 CI-GATE §7.3。
 
   # ── docs 快速通道（配 DOCS_MERGE_PAT 仓 secret 后自动合并生效）──
   v30-docs:

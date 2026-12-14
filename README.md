@@ -11,14 +11,12 @@
    [`RULES.md`](RULES.md)（编译器扩展诊断 ID 段位注册表）、
    [`docfx-template/`](docfx-template/)（文档站标准模板——样式/导航/构建/发布一站取用）。
 
-4. **家族共享流水线（逻辑单源）**：[`.github/workflows/`](.github/workflows/) 下四条 reusable——
-   `reusable-ci`（CI 门禁：默认 GitHub 托管机，`runners_matrix` 参数切自建 runner 组合）、
-   `reusable-release`（NuGet 发布：正式线全量测试/preview 免门禁）、
-   `reusable-docs-deploy`（文档站构建 → kernlab-docs 聚合 → docs.kernlab.dev）、
-   `reusable-policy-check`（分支/Tag/版本/CHANGELOG 策略校验，PR 与发布前置门）。
-   各仓只留调用桩；新仓从 [`workflow-templates/`](workflow-templates/)（Actions 页可选）
-   取 `ci` / `docs-deploy` 桩。注意：本仓 workflows **不会自动跑在别的仓**——
-   事件只触发事件所在仓的 workflow，共享靠各仓显式 `uses:` 调用。
+4. **家族共享流水线（逻辑单源）**：[`CI-GATE.md`](CI-GATE.md) 是门禁规范正典——单入口 `gate.yml`、
+   节点注册表、路由矩阵、节点契约与多语言栈（dotnet / node / python / go）。执行实现为
+   [`.github/workflows/`](.github/workflows/) 下的 `reusable-<节点码>.yml`；各仓只留调用桩，
+   新仓从 [`workflow-templates/`](workflow-templates/)（Actions 页可选）取模板。
+   注意：本仓 workflows **不会自动跑在别的仓**——事件只触发事件所在仓的 workflow，
+   共享靠各仓显式 `uses:` 调用。
 
 分支模型（`main` + `dev`）、发布流程、仓地图与迁移台账在成员可见的 **`.github-private`**（不在此公开仓）；
 对外只需要版本承诺时读 [`VERSIONING.md`](VERSIONING.md)。

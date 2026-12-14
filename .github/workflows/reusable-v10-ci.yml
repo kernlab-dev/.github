@@ -1,14 +1,16 @@
 name: v10-ci
 
 # 家族共享 CI 管线（workflow_call——各仓只留调用桩，逻辑单源收口于此）。
+# 规范：CI-GATE.md §7.3（栈选择、执行顺序、执行载体、工具链模式）。
+#
 # Runner 双形态：
-#   ① 默认 GitHub 托管机器——runner: ubuntu-latest 单腿，零基础设施；
-#   ② 自建独立 CI 机器——runners_matrix 传标签组合（JSON 数组，如 '["win-ci","pve-ci"]'），
-#      配 use_setup_dotnet: false（自建机预装 SDK；中国网络下 setup-dotnet 基线 runtime
-#      下载随机卡死判例——自建机不走该步骤，SDK 升级归 runner 维护）。
-# 扩展点：重并发组拆分、分项目特殊重试等仓专属形态，在调用桩侧加 job 补充（参照 kernlab-tier ci.yml）；
-# 卫星 UI 预构建走 ui_project_path 输入（kernlab-dev/.github#1——dotnet 门禁前 Node 构建，内嵌资产真跑）。
-# 调用桩示例：workflow-templates/ci.yml。
+#   ① 托管机：toolchain_mode=setup（缺省）——setup-* 动作下载工具链；
+#   ② 自建机：toolchain_mode=preinstalled——工具链由机器预装（ops-kit/images/ci-runner），
+#      作业内只断言不安装（CI-GATE INV-9；中国网络下 setup 下载随机卡死的历史根因）。
+#
+# 栈：stacks 逗号分隔（dotnet / node / python / go），缺省 dotnet。
+# 执行顺序固定 node → python → go → dotnet——node 前置是硬约束（卫星 UI 资产内嵌进 .NET 构建）。
+# 简单仓零参数；多栈仓给 stacks + 各栈路径；整体不合群换本仓槽位 v10-ci.yml。
 
 on:
   workflow_call:
@@ -18,15 +20,23 @@ on:
         type: string
         default: 'ubuntu-latest'
       runners_matrix:
-        description: '多腿自建组合（JSON 数组，如 ["win-ci","pve-ci"]；空 = 单腿 runner）'
+        description: '多腿自建组合（JSON 数组，如 ["linux-h","linux-h"]；空 = 单腿 runner）'
         type: string
         default: ''
+      stacks:
+        description: '栈集合（逗号分隔：dotnet,node,python,go）'
+        type: string
+        default: 'dotnet'
+      toolchain_mode:
+        description: 'setup=托管机下载；preinstalled=自建机预装（只断言不安装）'
+        type: string
+        default: 'setup'
       dotnet_version:
         description: 'SDK 版本（精确版本——通配会被 latestMajor 滚上未知大版本）'
         type: string
         default: '8.0.x'
       use_setup_dotnet:
-        description: 'GitHub 托管机保持 true；自建机已预装 SDK 时 false'
+        description: 'GitHub 托管机保持 true；preinstalled 模式下无效'
         type: boolean
         default: true
       build_config:
@@ -54,29 +64,76 @@ on:
         type: string
         default: ''
       install_aot_toolchain:
-        description: 'Linux 腿安装 NativeAOT 工具链（clang/zlib——AOT 发布探针测试依赖，cell 判例）'
+        description: 'NativeAOT 工具链（setup 模式 apt 安装；preinstalled 模式断言 clang/zlib）'
         type: boolean
         default: false
       ui_project_path:
-        description: '卫星 UI 工程路径（相对仓根，如 src/ui；空 = 无 UI 预构建——缺省关）'
+        description: 'legacy：卫星 UI 工程路径（dotnet 构建前 npm 构建；新仓用 stacks=node,dotnet）'
         type: string
         default: ''
       ui_node_version:
-        description: 'Node 版本（UI 预构建用）'
+        description: 'legacy：UI 预构建 Node 版本'
         type: string
         default: '20'
       ui_build_command:
-        description: 'npm 构建命令（npm -C <ui_project_path> 后执行；家族栈 build 自带 vue-tsc 类型门）'
+        description: 'legacy：npm 构建命令（npm -C <ui_project_path> 后执行）'
         type: string
         default: 'run build'
+      node_project_path:
+        description: 'node 栈：工程目录（空 = 仓根）'
+        type: string
+        default: ''
+      node_version:
+        description: 'node 栈：版本（preinstalled 模式断言 major）'
+        type: string
+        default: '24'
+      node_build_command:
+        description: 'node 栈：构建命令（pnpm/yarn 仓显式覆盖）'
+        type: string
+        default: 'npm run build'
+      node_test_command:
+        description: 'node 栈：测试命令（空 = 跳过）'
+        type: string
+        default: ''
+      python_project_path:
+        description: 'python 栈：工程目录（空 = 仓根）'
+        type: string
+        default: ''
+      python_version:
+        description: 'python 栈：解释器版本（preinstalled 模式断言可解析）'
+        type: string
+        default: '3.13'
+      uv_version:
+        description: 'python 栈：setup 模式 setup-uv 版本'
+        type: string
+        default: '0.13.15'
+      python_lint_command:
+        description: 'python 栈：lint 命令（venv 无该工具时显式跳过）'
+        type: string
+        default: 'ruff check .'
+      python_test_command:
+        description: 'python 栈：测试命令（venv 无该工具时显式跳过）'
+        type: string
+        default: 'pytest -q'
+      go_project_path:
+        description: 'go 栈：工程目录（空 = 仓根）'
+        type: string
+        default: ''
+      go_version:
+        description: 'go 栈：版本（写全 x.y.z 则精确匹配）'
+        type: string
+        default: '1.27'
+      go_test_args:
+        description: 'go 栈：追加到 go test ./... 的参数'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
   ci:
-    # 非 main 分支 CI 单 job 硬上限 30 分钟（BRANCHING.md §6.1）——
-    # 超过 30 分钟的验证必须拆分/移出 PR（AOT/长稳/真云端点只在 main/nightly/manual）。
+    # 非 main 分支 CI 单 job 硬上限 30 分钟（BRANCHING §6.1 / CI-GATE INV-8）。
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -87,29 +144,194 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: 栈解析
+        id: stacks
+        shell: bash
+        env:
+          STACKS: ${{ inputs.stacks }}
+        run: |
+          set -e
+          s=",$(echo "$STACKS" | tr -d ' '),"
+          for id in dotnet node python go; do
+            case "$s" in
+              *",$id,"*) echo "$id=true" >> "$GITHUB_OUTPUT" ;;
+              *)         echo "$id=false" >> "$GITHUB_OUTPUT" ;;
+            esac
+          done
+          unknown=$(echo "$STACKS" | tr ',' '\n' | sed '/^$/d' | grep -vxE 'dotnet|node|python|go' || true)
+          if [ -n "$unknown" ]; then
+            echo "::error::未知 stack：$unknown（允许 dotnet,node,python,go）"
+            exit 1
+          fi
+
+      - name: 工具链预检（preinstalled）
+        if: inputs.toolchain_mode == 'preinstalled'
+        shell: bash
+        env:
+          GET_DOTNET: ${{ steps.stacks.outputs.dotnet }}
+          GET_NODE: ${{ steps.stacks.outputs.node }}
+          GET_PYTHON: ${{ steps.stacks.outputs.python }}
+          GET_GO: ${{ steps.stacks.outputs.go }}
+          UI_PATH: ${{ inputs.ui_project_path }}
+          NODE_WANT: ${{ inputs.node_version }}
+          GO_WANT: ${{ inputs.go_version }}
+          PY_WANT: ${{ inputs.python_version }}
+        run: |
+          set -e
+          fail=0
+          need() { command -v "$1" >/dev/null 2>&1 || { echo "::error::runner 缺 $1（$2）"; fail=1; }; }
+          if [ "$GET_DOTNET" = "true" ]; then
+            need dotnet '.NET SDK'
+            dotnet --list-sdks 2>/dev/null | head -3 || true
+          fi
+          if [ "$GET_NODE" = "true" ] || [ -n "$UI_PATH" ]; then
+            need node 'Node.js'; need npm 'npm'
+            if command -v node >/dev/null 2>&1; then
+              got=$(node --version | sed 's/^v//' | cut -d. -f1)
+              [ "$got" = "${NODE_WANT%%.*}" ] || { echo "::error::node major=$got，期望 ${NODE_WANT%%.*}"; fail=1; }
+            fi
+          fi
+          if [ "$GET_PYTHON" = "true" ]; then
+            need uv 'uv（Python）'
+            uv python find "$PY_WANT" >/dev/null 2>&1 || { echo "::error::uv 找不到 CPython $PY_WANT（UV_PYTHON_INSTALL_DIR 未生效？）"; fail=1; }
+          fi
+          if [ "$GET_GO" = "true" ]; then
+            need go 'Go'
+            if command -v go >/dev/null 2>&1; then
+              gv=$(go env GOVERSION)
+              want="go${GO_WANT}"
+              case "$want" in
+                *.*.*) [ "$gv" = "$want" ] || { echo "::error::go=$gv，期望 $want"; fail=1; } ;;
+                *) case "$gv" in "$want".*) ;; *) echo "::error::go=$gv，期望 $want.x"; fail=1 ;; esac ;;
+              esac
+            fi
+          fi
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::自建机工具链基线缺失——按 ops-kit/images/ci-runner/install.sh 补齐后重跑（CI-GATE §8）"
+            exit 1
+          fi
+          echo "工具链就绪：$(dotnet --version 2>/dev/null || true) | $(node --version 2>/dev/null || true) | $(uv --version 2>/dev/null || true) | $(go env GOVERSION 2>/dev/null || true)"
+
       - name: Setup .NET
-        if: inputs.use_setup_dotnet
+        if: steps.stacks.outputs.dotnet == 'true' && inputs.toolchain_mode == 'setup' && inputs.use_setup_dotnet
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '${{ inputs.dotnet_version }}'
 
-      - name: Install NativeAOT toolchain (Linux clang)
-        if: inputs.install_aot_toolchain && runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -e
-          sudo apt-get update
-          sudo apt-get install -y clang zlib1g-dev
-
-      - name: Setup Node（卫星 UI 预构建）
-        if: inputs.ui_project_path != ''
+      - name: Setup Node（node 栈）
+        if: steps.stacks.outputs.node == 'true' && inputs.toolchain_mode == 'setup'
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '${{ inputs.ui_node_version }}'
-          cache: npm
-          cache-dependency-path: '${{ inputs.ui_project_path }}/package-lock.json'
+          node-version: '${{ inputs.node_version }}'
 
-      - name: UI 预构建（npm ci + 构建——dist 在场，卫星程序集构建期内嵌、伺服测试真跑构建态）
+      - name: Setup uv（python 栈）
+        if: steps.stacks.outputs.python == 'true' && inputs.toolchain_mode == 'setup'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '${{ inputs.uv_version }}'
+          enable-cache: true
+
+      - name: Setup Go（go 栈）
+        if: steps.stacks.outputs.go == 'true' && inputs.toolchain_mode == 'setup'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '${{ inputs.go_version }}'
+          cache: true
+          cache-dependency-path: '**/go.sum'
+
+      - name: NativeAOT 工具链
+        if: inputs.install_aot_toolchain && runner.os == 'Linux'
+        shell: bash
+        env:
+          MODE: ${{ inputs.toolchain_mode }}
+        run: |
+          set -e
+          if [ "$MODE" = "preinstalled" ]; then
+            command -v clang >/dev/null 2>&1 || { echo "::error::runner 缺 clang（NativeAOT）——ops-kit/images/ci-runner/install.sh"; exit 1; }
+            dpkg -s zlib1g-dev >/dev/null 2>&1 || { echo "::error::runner 缺 zlib1g-dev（NativeAOT）"; exit 1; }
+            echo "AOT 工具链已预装：$(clang --version | head -1)"
+          else
+            sudo apt-get update
+            sudo apt-get install -y clang zlib1g-dev
+          fi
+
+      - name: Node 构建与测试
+        if: steps.stacks.outputs.node == 'true'
+        shell: bash
+        env:
+          PROJECT_DIR: ${{ inputs.node_project_path }}
+          NODE_BUILD: ${{ inputs.node_build_command }}
+          NODE_TEST: ${{ inputs.node_test_command }}
+        run: |
+          set -e
+          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
+          echo "node 栈目录：$(pwd)"
+          if [ -f pnpm-lock.yaml ]; then
+            command -v pnpm >/dev/null 2>&1 || npm install -g pnpm
+            pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then
+            command -v yarn >/dev/null 2>&1 || npm install -g yarn
+            yarn install --immutable
+          elif [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          if [ -n "$NODE_BUILD" ]; then
+            echo "+ $NODE_BUILD"
+            $NODE_BUILD
+          fi
+          if [ -n "$NODE_TEST" ]; then
+            echo "+ $NODE_TEST"
+            $NODE_TEST
+          fi
+
+      - name: Python 同步与测试
+        if: steps.stacks.outputs.python == 'true'
+        shell: bash
+        env:
+          PROJECT_DIR: ${{ inputs.python_project_path }}
+          PY_LINT: ${{ inputs.python_lint_command }}
+          PY_TEST: ${{ inputs.python_test_command }}
+        run: |
+          set -e
+          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
+          echo "python 栈目录：$(pwd)"
+          if [ -f uv.lock ]; then
+            uv sync --frozen
+          elif [ -f pyproject.toml ]; then
+            uv sync
+          else
+            echo "::notice::无 pyproject.toml / uv.lock——python 栈只做解释器断言"
+            exit 0
+          fi
+          run_tool() {
+            cmd="$1"; tool="${cmd%% *}"
+            if uv run --no-sync "$tool" --version >/dev/null 2>&1; then
+              echo "+ uv run $cmd"
+              uv run --no-sync $cmd
+            else
+              echo "::notice::venv 无 $tool——跳过：$cmd"
+            fi
+          }
+          if [ -n "$PY_LINT" ]; then run_tool "$PY_LINT"; fi
+          if [ -n "$PY_TEST" ]; then run_tool "$PY_TEST"; fi
+
+      - name: Go 构建与测试
+        if: steps.stacks.outputs.go == 'true'
+        shell: bash
+        env:
+          PROJECT_DIR: ${{ inputs.go_project_path }}
+          GO_TEST_ARGS: ${{ inputs.go_test_args }}
+        run: |
+          set -e
+          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
+          echo "go 栈目录：$(pwd)"
+          go build ./...
+          go vet ./...
+          go test ./... $GO_TEST_ARGS
+
+      - name: UI 预构建（legacy——stacks 已含 node 时不要同时配置）
         if: inputs.ui_project_path != ''
         shell: bash
         run: |
@@ -117,11 +339,12 @@ jobs:
           npm -C ${{ inputs.ui_project_path }} ci
           npm -C ${{ inputs.ui_project_path }} ${{ inputs.ui_build_command }}
 
-      - name: Build
+      - name: Build（dotnet）
+        if: steps.stacks.outputs.dotnet == 'true'
         run: dotnet build ${{ inputs.solution }} -c ${{ inputs.build_config }} --nologo -v q
 
-      - name: Test（solution 一次成型 / 逐工程，均支持重试与过滤）
-        if: inputs.test_solution || inputs.test_projects != ''
+      - name: Test（dotnet——solution 一次成型 / 逐工程，均支持重试与过滤）
+        if: steps.stacks.outputs.dotnet == 'true' && (inputs.test_solution || inputs.test_projects != '')
         shell: bash
         env:
           BUILD_CONFIG: ${{ inputs.build_config }}
