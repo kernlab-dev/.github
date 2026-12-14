@@ -21,15 +21,14 @@
 
 | 旧文件 | 等价节点 | 当前引用方（分支） |
 |---|---|---|
-| `reusable-policy-check.yml` | e10 | `kernlab-loom`（main：policy.yml / release.yml）、`ci-gate-lab`（dev + main） |
+| `reusable-policy-check.yml` | e10 | `kernlab-loom`（main：policy.yml / release.yml） |
 | `reusable-ci.yml` | v10（单栈 .NET 形态） | `kernlab-cohort` / `kernlab-loom` / `kernlab-cell` / `kernlab-synod` / `kernlab-charter`（均 main） |
 | `reusable-release.yml` | r10 | `kernlab-cell` / `kernlab-charter`（main）、`kernlab-loom`（main，钉 SHA） |
-| `reusable-docs-triage.yml` | e20 | `ci-gate-lab`（dev + main） |
-| `reusable-docs-check.yml` | v30 | `ci-gate-lab`（dev + main） |
-| `reusable-docs-merge.yml` | m10 | `ci-gate-lab`（dev + main） |
 | `reusable-docs-deploy.yml` | w10 | `kernlab-traffic` / `kernlab-claim` / `kernlab-cell`（main）、`kernlab-loom`（main，钉 SHA） |
 
-**删除条件**：该文件的全部引用消失（`@main` 与钉 SHA 引用都算）。当前 `main` 发布线普遍滞后于 `dev`，因此在各仓完成下一次 `dev→main` 发布、且 cohort/lab 完成迁移前，旧名文件必须保留。
+**已退役**：`reusable-docs-triage.yml` / `reusable-docs-check.yml` / `reusable-docs-merge.yml`——唯一消费方 `ci-gate-lab` 已切标准节点名（e20 / v30 / m10），零引用后删除。
+
+**删除条件**：只统计**移动引用**（`@main`、`@dev` 等分支引用）。钉 SHA 引用不阻塞删除——文件保留在历史提交中，`@<sha>` 仍可解析。剩余 4 个旧名的移动引用全部消失后，按 §4 步骤退役。
 
 ## 3. 入口迁移状态（按双线分支看）
 
@@ -46,10 +45,16 @@
 | `kernlab-claim` | `gate.yml` | 旧入口（待下一次 `dev→main`） |
 | `kernlab-charter` | `gate.yml` | 旧入口（待下一次 `dev→main`） |
 | `kernlab-cohort` | `gate.yml`（+ `r10-release.yml` 槽位；`baseline-gate.yml` 白名单保留） | 旧入口（待下一次 `dev→main`） |
-| `ci-gate-lab` | `gate.yml`（入口层仍调旧名） | 同左 |
+| `ci-gate-lab` | `gate.yml`（入口层已切标准节点名） | 同左 |
 
 迁移步骤见 CI-GATE 附录 A；`dev` 迁移完成的仓在发布到 `main` 后删除旧入口文件，并把本表 `main` 列改为「已迁移」。
 
-## 4. 模板
+## 4. 旧名退役步骤（统一 `dev→main` 后执行）
+
+1. 全仓扫描 4 个旧名（含 `dev` 与 `main`）：`reusable-ci.yml@`、`reusable-release.yml@`、`reusable-policy-check.yml@`、`reusable-docs-deploy.yml@`。
+2. 若只剩钉 SHA 引用 → 直接删；仍见移动引用 → 先完成该仓的 `dev→main` 同步。
+3. 删除文件后更新本表、`CI-GATE.md` 的节点注册表与 `.github-private/CI-INFRA.md` §10。
+
+## 5. 模板
 
 `workflow-templates/gate.yml` 是唯一入口模板（Actions 页实例化）。旧 `ci` / `policy` / `docs-deploy` 三件套模板已退役，不再提供。
