@@ -22,7 +22,7 @@
 | 旧文件 | 等价节点 | 当前引用方（分支） |
 |---|---|---|
 | `reusable-policy-check.yml` | e10 | `kernlab-loom`（main：policy.yml / release.yml）、`ci-gate-lab`（dev + main） |
-| `reusable-ci.yml` | v10（单栈 .NET 形态） | `kernlab-cohort`（dev + main）、`kernlab-loom` / `kernlab-cell` / `kernlab-synod` / `kernlab-charter`（main） |
+| `reusable-ci.yml` | v10（单栈 .NET 形态） | `kernlab-cohort` / `kernlab-loom` / `kernlab-cell` / `kernlab-synod` / `kernlab-charter`（均 main） |
 | `reusable-release.yml` | r10 | `kernlab-cell` / `kernlab-charter`（main）、`kernlab-loom`（main，钉 SHA） |
 | `reusable-docs-triage.yml` | e20 | `ci-gate-lab`（dev + main） |
 | `reusable-docs-check.yml` | v30 | `ci-gate-lab`（dev + main） |
@@ -45,7 +45,7 @@
 | `kernlab-synod` | `gate.yml` | 旧入口（待下一次 `dev→main`） |
 | `kernlab-claim` | `gate.yml` | 旧入口（待下一次 `dev→main`） |
 | `kernlab-charter` | `gate.yml` | 旧入口（待下一次 `dev→main`） |
-| `kernlab-cohort` | 旧入口（迁移 PR 进行中） | 旧入口 |
+| `kernlab-cohort` | `gate.yml`（+ `r10-release.yml` 槽位；`baseline-gate.yml` 白名单保留） | 旧入口（待下一次 `dev→main`） |
 | `ci-gate-lab` | `gate.yml`（入口层仍调旧名） | 同左 |
 
 迁移步骤见 CI-GATE 附录 A；`dev` 迁移完成的仓在发布到 `main` 后删除旧入口文件，并把本表 `main` 列改为「已迁移」。
