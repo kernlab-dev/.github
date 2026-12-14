@@ -9,7 +9,7 @@
 
 ## 1. 版本格式
 
-KernLab 家族遵循 **Semantic Versioning 2.0**：
+KernLab 组织遵循 **Semantic Versioning 2.0**：
 
 ```
 v<major>.<minor>.<patch>[-alpha.N | -beta.N | -rc.N]

@@ -6,7 +6,7 @@
 
 ## 1. 定位
 
-家族 .NET 产品文档站的标准形态：样式、导航、构建与发布统一，产品仓照抄即可与 `docs.kernlab.dev/<product>/` 家族站一致。
+组织内 .NET 产品文档站的标准形态：样式、导航、构建与发布统一，产品仓照抄即可与 `docs.kernlab.dev/<product>/` 组织文档站一致。
 
 ## 2. 快速开始
 
@@ -21,7 +21,7 @@
 | 文件 | 用途 | 用法 |
 |---|---|---|
 | [`docfx.json`](docfx.json) | metadata + build 配置骨架 | 复制到 `docs-site/docfx.json`，按注释改项目清单与产品名 |
-| [`main.css`](main.css) | 家族统一样式 | 原样复制，禁止私改——一致性优先 |
+| [`main.css`](main.css) | 组织统一样式 | 原样复制，禁止私改——一致性优先 |
 | [`toc.yml`](toc.yml) | 顶部导航骨架 | 按产品章节改名改链接 |
 | [`index.md`](index.md) | landing 页骨架（hero + 特性卡 + 文档导航 + 快速链接） | 填产品名/简介/卡片并补全导航 |
 | [`../../../../workflow-templates/gate.yml`](../../../../workflow-templates/gate.yml) | CI 入口模板 | Actions 页实例化；文档站参数配在 `w10-docs-deploy` 节点 |
@@ -35,12 +35,12 @@
 | 资源写根绝对路径（`/favicon.ico`） | 部署在 `/<product>/` 子路径下全部断链 | 全相对链接；模板保持相对 |
 | 配置 `_appBasePath` 解决子路径 | 当前 docfx modern 模板下无效 | 不配置；子路径兼容靠相对链接 |
 | 根路径 `serve` 当作验证 | 子路径断链只在子路径下暴露 | 本地挂 `/<product>/` 前缀 + 真浏览器核对 |
-| 改模板默认样式 | 各产品分叉，家族站点观感漂移 | `main.css` 原样复制，样式变更先改模板再全家族同步 |
+| 改模板默认样式 | 各产品分叉，组织文档站观感漂移 | `main.css` 原样复制，样式变更先改模板再全组织同步 |
 | `toc.yml` 引用未生成页面 | 构建警告刷屏，真问题被淹没 | 只引用确实生成的页面；新增警告清零 |
 | 发布 workflow 的 `paths` 漏文档源 | 文档改了站不更新 | `paths` 覆盖 `src/**/docs/**`、站点目录、根 README |
 | `DOCS_SYNC_TOKEN` 未配 | dispatch 静默失败 | workflow 对空 token 显式打日志跳过（不假绿） |
 | perf 文档平铺在 docs 根 | 与使用指南混排，导航混乱 | perf 族统一 `docs/<层>/perf/` |
-| 首页缺文档导航区块 | 与家族站不一致，发现面缺失 | 使用 `index.md` 完整骨架（hero + 卡片 + 导航 + 快速链接） |
+| 首页缺文档导航区块 | 与组织文档站不一致，发现面缺失 | 使用 `index.md` 完整骨架（hero + 卡片 + 导航 + 快速链接） |
 | 聚合仓裸路径直出页面 | 相对 CSS 解析到根，整页裸排 | 聚合仓对裸路径一律 301 到带斜杠 |
 
 ## 5. 维护与升级

@@ -115,5 +115,5 @@ description: <SEO 描述：产品身份 × 两三个支柱关键词。>
   </div>
 </div>
 
-<!-- 可选收尾行：家族底座/生态链一句话（Tier 被消费类产品用）——
+<!-- 可选收尾行：产品底座/生态链一句话（Tier 被消费类产品用）——
      <p class="text-center text-secondary">…</p> -->

@@ -1,8 +1,8 @@
 # KernLab
 
-**可组合的基础设施家族** —— .NET 底层产品 + 多语言工程标准；全部自研、零黑盒依赖、可嵌可组合。
+**可组合的基础设施体系** —— .NET 底层产品 + 多语言工程标准；全部自研、零黑盒依赖、可嵌可组合。
 
-*Composable infrastructure family — .NET low-level products with multi-language engineering standards.
+*Composable infrastructure stack — .NET low-level products with multi-language engineering standards.
 Self-built, zero black-box dependencies, embeddable and composable.*
 
 ## 产品矩阵

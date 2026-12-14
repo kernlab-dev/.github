@@ -5,8 +5,8 @@
 
 ## 1. 用途
 
-一页看全家族**编译器扩展产生的诊断**：谁产生、ID 段位、怎么配置、在哪登记。
-本册是家族级单一事实源；每个包另有 `AnalyzerReleases.Shipped.md` / `AnalyzerReleases.Unshipped.md`（随包分发）。
+一页看全组织**编译器扩展产生的诊断**：谁产生、ID 段位、怎么配置、在哪登记。
+本册是组织级单一事实源；每个包另有 `AnalyzerReleases.Shipped.md` / `AnalyzerReleases.Unshipped.md`（随包分发）。
 
 | 面 | 看什么 | 面向 |
 |---|---|---|
@@ -21,7 +21,7 @@
 
 | 前缀 | 产生方 | 段位 | 备注 |
 |---|---|---|---|
-| `KLSG` | `KernLab.Loom.*` | 001-099 生成器 / 100-157 各面增量 / 158-165 纪律族 / 200-249 Ef / 250-259 Http | 通用面，全家族复用 |
+| `KLSG` | `KernLab.Loom.*` | 001-099 生成器 / 100-157 各面增量 / 158-165 纪律族 / 200-249 Ef / 250-259 Http | 通用面，全组织复用 |
 | `KTSG` | `KernLab.Tier.CodeGen(.Analyzers)` | 010-014、020-023 生成器 / 031-039 分析器 / 040-044 生成器 | Tier 域专属，不跨仓 |
 | `COH` | `KernLab.Cohort.CodeGen` | 001-005 | Cohort 自有 |
 
