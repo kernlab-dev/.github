@@ -55,6 +55,16 @@ jobs:
     #   toolchain_mode: preinstalled
     # 全量参数见 CI-GATE §7.3。
 
+  v50-standards:
+    name: 规范自检
+    needs: [e10-policy, e20-triage]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-v50-standards.yml@main
+    # 仓内有 standards/ → corpus；有 docs/rules/ → refs；两者皆无 → notice 跳过。
+    # 契约见 CI-GATE §7.10。
+
   # ── docs 快速通道（配 DOCS_MERGE_PAT 仓 secret 后自动合并生效）──
   v30-docs:
     name: docs 质量门

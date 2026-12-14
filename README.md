@@ -7,9 +7,9 @@
    会被组织内**没有自建同名文件**的仓库当作回退继承。注意这些默认文件
    **不会**出现在文件浏览器、git 历史、克隆与下载里——它们是隐形的回退。
 3. **家族公共文档**：[`ENGINEERING.md`](ENGINEERING.md)（工程纪律公共索引）、
-   [`VERSIONING.md`](VERSIONING.md)（对外版本与兼容性承诺）、
-   [`docfx-template/`](docfx-template/)（.NET docfx 文档站模板——样式/导航/构建/发布一站取用）。
-   诊断 ID 注册表已移入 [`standards/lang/csharp/diagnostics-ids.md`](standards/lang/csharp/diagnostics-ids.md)；
+   [`VERSIONING.md`](VERSIONING.md)（对外版本与兼容性承诺）。
+   .NET 文档站模板在 [`standards/lang/csharp/docfx-template/`](standards/lang/csharp/docfx-template/)；
+   诊断 ID 注册表已移入 [`standards/lang/csharp/diagnostics-ids.md`](standards/lang/csharp/diagnostics-ids.md)，
    根 [`RULES.md`](RULES.md) 保留指引页。
 
 4. **家族共享流水线（逻辑单源）**：[`CI-GATE.md`](CI-GATE.md) 是门禁规范正典——单入口 `gate.yml`、

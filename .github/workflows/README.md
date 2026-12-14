@@ -15,6 +15,7 @@
 | `reusable-m10-docs-merge.yml` | m10 | docs 自动合并：竞态复核 + squash + 删分支 |
 | `reusable-r10-release.yml` | r10 | 发布管线：build → pack → publish |
 | `reusable-w10-docs-deploy.yml` | w10 | 文档站：构建 → 聚合 → 上站 |
+| `reusable-v50-standards.yml` | v50 | 规范自检：corpus（正典仓）/ refs（产品仓规则编号登记） |
 | `o10-nuget-unlist.yml` | o10 | 运维：NuGet 软下架（dispatch-only，组织中央单实例） |
 
 ## 2. 兼容旧名（仍有引用，禁止删除）
