@@ -1,7 +1,8 @@
 # KernLab CI 门禁规范（Gate）
 
 > **文档类型**：规范（Normative）｜**正典版本**：2026-12-14｜**适用**：kernlab-dev 组织全部代码仓
-> **关联**：[CI-INFRA.md](https://github.com/kernlab-dev/.github-private/blob/main/CI-INFRA.md)（资源池 / runner / 工具链 / 自愈）·
+> **关联**：[standards/README.md](standards/README.md)（工程标准正典）·
+> [CI-INFRA.md](https://github.com/kernlab-dev/.github-private/blob/main/CI-INFRA.md)（资源池 / runner / 工具链 / 自愈）·
 > [BRANCHING.md](https://github.com/kernlab-dev/.github-private/blob/main/BRANCHING.md)（分支与合并）·
 > [RELEASE.md](https://github.com/kernlab-dev/.github-private/blob/main/RELEASE.md)（发布流转）·
 > [VERSIONING.md](VERSIONING.md)（对外版本承诺）

@@ -72,6 +72,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | `coding.md` | 注释/空吞、异步丢弃、编译红线、常量与布局、IVT、Builder、结构切分、参数预算 | `CS-101`–`CS-113` |
 | `testing.md` | xUnit 形态、超时与取证、套件分层、介质切换、基准、测试特权 | `CS-201`–`CS-206` |
 | `diagnostics.md` | 五环观测模型、命名、Hub 单轨、激发与复现、棘轮 | `CS-301`–`CS-305` |
+| `diagnostics-ids.md` | 诊断 ID 段位注册表（KLSG / KTSG / COH）与配置键 | 注册表 |
 
 ## 7. 与核心册的映射
 
