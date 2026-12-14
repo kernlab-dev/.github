@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "note": "规则编号注册表：全组织唯一、永不复用。由 standards-check --write 维护；status 手工维护。",
+  "areas": {
+    "ARCH": "core/architecture.md",
+    "DEV": "core/development.md",
+    "CODE": "core/coding.md",
+    "TEST": "core/testing.md",
+    "REV": "core/review.md",
+    "SEC": "core/security.md",
+    "PERF": "core/performance.md",
+    "DOC": "core/documentation.md",
+    "OPS": "core/ops.md",
+    "CS": "lang/csharp",
+    "TS": "lang/typescript",
+    "PY": "lang/python",
+    "GO": "lang/go"
+  },
+  "rules": [
+    {
+      "id": "ARCH-001",
+      "level": "MUST",
+      "title": "设计文档契约",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-002",
+      "level": "MUST",
+      "title": "模块边界",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-003",
+      "level": "MUST",
+      "title": "依赖方向",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-004",
+      "level": "MUST",
+      "title": "状态所有权",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-005",
+      "level": "MUST",
+      "title": "并发与线程模型",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-006",
+      "level": "MUST",
+      "title": "容量与有界性",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-007",
+      "level": "MUST",
+      "title": "高可用与恢复",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-008",
+      "level": "MUST",
+      "title": "扩展性",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-009",
+      "level": "MUST",
+      "title": "线格式与兼容",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-010",
+      "level": "MUST",
+      "title": "可观测性",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-011",
+      "level": "MUST",
+      "title": "设计评审门",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "ARCH-012",
+      "level": "MUST",
+      "title": "决策与跟踪",
+      "volume": "core/architecture.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-001",
+      "level": "MUST",
+      "title": "注释纪律",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-002",
+      "level": "MUST",
+      "title": "提交与 PR",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-003",
+      "level": "MUST",
+      "title": "错误处理",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-004",
+      "level": "MUST",
+      "title": "命名",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-005",
+      "level": "MUST",
+      "title": "常量与标识",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-006",
+      "level": "MUST",
+      "title": "生成物边界",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-007",
+      "level": "MUST",
+      "title": "静态门禁",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CODE-008",
+      "level": "MUST",
+      "title": "死代码与实验面",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-001",
+      "level": "MUST",
+      "title": "失败模型",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-002",
+      "level": "MUST",
+      "title": "取消与超时",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-003",
+      "level": "MUST",
+      "title": "并发与异步",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-004",
+      "level": "MUST",
+      "title": "资源生命周期与池",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-005",
+      "level": "MUST",
+      "title": "API 与契约",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-006",
+      "level": "MUST",
+      "title": "依赖与平台",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-007",
+      "level": "MUST",
+      "title": "可测试性",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DEV-008",
+      "level": "MUST",
+      "title": "文档与观测同步",
+      "volume": "core/development.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-001",
+      "level": "MUST",
+      "title": "文档类型与落位",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-002",
+      "level": "MUST",
+      "title": "规范册形态",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-003",
+      "level": "MUST",
+      "title": "公开与内部分层",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-004",
+      "level": "MUST",
+      "title": "使用指南",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-005",
+      "level": "MUST",
+      "title": "性能文档",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-006",
+      "level": "MUST",
+      "title": "命名与迁移",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-007",
+      "level": "MUST",
+      "title": "文档站",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "DOC-008",
+      "level": "MUST",
+      "title": "公开化审计",
+      "volume": "core/documentation.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "OPS-001",
+      "level": "MUST",
+      "title": "CI 门禁",
+      "volume": "core/ops.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "OPS-002",
+      "level": "MUST",
+      "title": "云上验证与凭据",
+      "volume": "core/ops.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "OPS-003",
+      "level": "MUST",
+      "title": "分支与发布",
+      "volume": "core/ops.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "OPS-004",
+      "level": "MUST",
+      "title": "标准成熟度",
+      "volume": "core/ops.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "OPS-005",
+      "level": "MUST",
+      "title": "规范自检门",
+      "volume": "core/ops.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-001",
+      "level": "MUST",
+      "title": "基准可复现",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-002",
+      "level": "MUST",
+      "title": "指标与分布",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-003",
+      "level": "MUST",
+      "title": "正式判据",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-004",
+      "level": "MUST",
+      "title": "热路径",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-005",
+      "level": "MUST",
+      "title": "锁与复杂度",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-006",
+      "level": "MUST",
+      "title": "容量模型",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-007",
+      "level": "MUST",
+      "title": "环境与执行",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PERF-008",
+      "level": "MUST",
+      "title": "判定",
+      "volume": "core/performance.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-001",
+      "level": "MUST",
+      "title": "证据优先",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-002",
+      "level": "MUST",
+      "title": "死代码结论",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-003",
+      "level": "MUST",
+      "title": "组件文档先行",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-004",
+      "level": "MUST",
+      "title": "环境归因",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-005",
+      "level": "MUST",
+      "title": "生态先例与反例",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-006",
+      "level": "MUST",
+      "title": "测试资源核查",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-007",
+      "level": "MUST",
+      "title": "公开面与提格",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-008",
+      "level": "MUST",
+      "title": "结构审计",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-009",
+      "level": "MUST",
+      "title": "依赖审计",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-010",
+      "level": "MUST",
+      "title": "报告与结论",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-011",
+      "level": "MUST",
+      "title": "审查记录落位",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-012",
+      "level": "MUST",
+      "title": "缺陷定级",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-013",
+      "level": "MUST",
+      "title": "豁免与已知问题",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "REV-014",
+      "level": "MUST",
+      "title": "多维审查",
+      "volume": "core/review.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-001",
+      "level": "MUST",
+      "title": "威胁模型",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-002",
+      "level": "MUST",
+      "title": "身份、认证与授权",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-003",
+      "level": "MUST",
+      "title": "线协议安全",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-004",
+      "level": "MUST",
+      "title": "nonce、序号与重放",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-005",
+      "level": "MUST",
+      "title": "输入验证",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-006",
+      "level": "MUST",
+      "title": "DoS 与资源预算",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-007",
+      "level": "MUST",
+      "title": "密码与密钥",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-008",
+      "level": "MUST",
+      "title": "安全审计与观测",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-009",
+      "level": "MUST",
+      "title": "凭据卫生",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "SEC-010",
+      "level": "MUST",
+      "title": "安全测试与门",
+      "volume": "core/security.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-001",
+      "level": "MUST",
+      "title": "分层与介质",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-002",
+      "level": "MUST",
+      "title": "执行预算与取证",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-003",
+      "level": "MUST",
+      "title": "Skip 底线",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-004",
+      "level": "MUST",
+      "title": "测试资源",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-005",
+      "level": "MUST",
+      "title": "时序确定性",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-006",
+      "level": "MUST",
+      "title": "复用与回绕",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-007",
+      "level": "MUST",
+      "title": "测试设计与覆盖",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-008",
+      "level": "MUST",
+      "title": "性能与 soak",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-009",
+      "level": "MUST",
+      "title": "安全与 fuzz",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TEST-010",
+      "level": "MUST",
+      "title": "追溯、flake 与测试审查",
+      "volume": "core/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-101",
+      "level": "MUST",
+      "title": "空吞与注释",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-102",
+      "level": "MUST",
+      "title": "异步任务所有权",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-103",
+      "level": "MUST",
+      "title": "编译红线",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-104",
+      "level": "MUST",
+      "title": "常量与布局",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-105",
+      "level": "MUST",
+      "title": "可见性边界",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-106",
+      "level": "MUST",
+      "title": "Builder 装配形态",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-107",
+      "level": "MUST",
+      "title": "结构切分",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-108",
+      "level": "MUST",
+      "title": "构造参数预算",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-109",
+      "level": "MUST",
+      "title": "文件与嵌套",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-110",
+      "level": "MUST",
+      "title": "无容器装配",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-111",
+      "level": "MUST",
+      "title": "可空与抑制",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-112",
+      "level": "MUST",
+      "title": "版本钉定",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-113",
+      "level": "MUST",
+      "title": "生成器与生成物",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-301",
+      "level": "MUST",
+      "title": "五环覆盖",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-302",
+      "level": "MUST",
+      "title": "命名集中",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-303",
+      "level": "MUST",
+      "title": "单轨观测",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-304",
+      "level": "MUST",
+      "title": "激发与复现",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-305",
+      "level": "MUST",
+      "title": "棘轮",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-201",
+      "level": "MUST",
+      "title": "测试实例与收尾",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-202",
+      "level": "MUST",
+      "title": "超时与取证",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-203",
+      "level": "MUST",
+      "title": "套件分层",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-204",
+      "level": "MUST",
+      "title": "介质切换",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-205",
+      "level": "MUST",
+      "title": "基准",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-206",
+      "level": "MUST",
+      "title": "测试非特权",
+      "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    }
+  ]
+}
