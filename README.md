@@ -1,6 +1,6 @@
 # kernlab-dev/.github
 
-本仓是 GitHub 约定的**组织级特殊仓库**，承载三件事：
+本仓是 GitHub 约定的**组织级特殊仓库**，承载以下职责：
 
 1. **组织公开门面**：`profile/README.md` 渲染在组织 Overview 页（public 视图）。
 2. **组织级默认社区健康文件**：本仓根部的 `SECURITY.md` / `SUPPORT.md` 等，
@@ -17,6 +17,10 @@
    新仓从 [`workflow-templates/`](workflow-templates/)（Actions 页可选）取模板。
    注意：本仓 workflows **不会自动跑在别的仓**——事件只触发事件所在仓的 workflow，
    共享靠各仓显式 `uses:` 调用。
+
+5. **多语言工程标准（正典）**：[`standards/`](standards/)——核心册（语言无关：架构/开发/编码/测试/审查/安全/性能/文档/运维）+
+   语言包（csharp / typescript / python / go）+ 规则编号注册表 + 规范自检工具；
+   仓接入模板与 `AGENTS.md` 模板见 [`standards/templates/`](standards/templates/)。
 
 分支模型（`main` + `dev`）、发布流程、仓地图与迁移台账在成员可见的 **`.github-private`**（不在此公开仓）；
 对外只需要版本承诺时读 [`VERSIONING.md`](VERSIONING.md)。
