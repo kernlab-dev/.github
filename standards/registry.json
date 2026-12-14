@@ -699,7 +699,7 @@
     {
       "id": "CS-106",
       "level": "MUST",
-      "title": "Builder 装配形态",
+      "title": "装配形态",
       "volume": "lang/csharp/coding.md",
       "status": "ACTIVE"
     },
@@ -727,7 +727,7 @@
     {
       "id": "CS-110",
       "level": "MUST",
-      "title": "无容器装配",
+      "title": "解析边界",
       "volume": "lang/csharp/coding.md",
       "status": "ACTIVE"
     },
@@ -762,35 +762,42 @@
     {
       "id": "CS-301",
       "level": "MUST",
-      "title": "五环覆盖",
+      "title": "日志",
       "volume": "lang/csharp/diagnostics.md",
       "status": "ACTIVE"
     },
     {
       "id": "CS-302",
       "level": "MUST",
-      "title": "命名集中",
+      "title": "追踪",
       "volume": "lang/csharp/diagnostics.md",
       "status": "ACTIVE"
     },
     {
       "id": "CS-303",
       "level": "MUST",
-      "title": "单轨观测",
+      "title": "指标",
       "volume": "lang/csharp/diagnostics.md",
       "status": "ACTIVE"
     },
     {
       "id": "CS-304",
       "level": "MUST",
-      "title": "激发与复现",
+      "title": "导出与装配",
       "volume": "lang/csharp/diagnostics.md",
       "status": "ACTIVE"
     },
     {
       "id": "CS-305",
       "level": "MUST",
-      "title": "棘轮",
+      "title": "健康检查",
+      "volume": "lang/csharp/diagnostics.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-306",
+      "level": "MUST",
+      "title": "零依赖例外与桥接",
       "volume": "lang/csharp/diagnostics.md",
       "status": "ACTIVE"
     },

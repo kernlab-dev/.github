@@ -14,7 +14,7 @@
 |---|---|---|
 | .NET SDK | 8.0.426 / 10.0.400 | 组织自建机双 SDK 预装；仓内用 `global.json` 精确钉版 |
 | 目标框架 | 按仓登记 | 新项目默认 LTS；升级属环境变更 |
-| 分析器 | 组织 Loom 组件 + 仓内 `.globalconfig` | 具体 ID 由仓登记，不在本包内联 |
+| 分析器 | 内置 Roslyn 分析器 + 组织 Loom 组件（按需）+ 仓内 `.globalconfig` | 具体 ID 由仓登记，不在本包内联 |
 | 格式化 | `dotnet format` | CI 用 `--verify-no-changes` |
 | 依赖管理 | `Directory.Packages.props` 集中版本 + 锁文件 | 禁各 csproj 私定版本 |
 | 测试框架 | xUnit | 版本由仓登记 |
@@ -69,9 +69,9 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 
 | 册 | 内容 | 编号段 |
 |---|---|---|
-| `coding.md` | 注释/空吞、异步丢弃、编译红线、常量与布局、IVT、Builder、结构切分、参数预算 | `CS-101`–`CS-113` |
+| `coding.md` | 注释/空吞、后台任务、编译红线、常量与布局、IVT、装配（DI/Options）、结构切分、参数预算、跨仓契约 | `CS-101`–`CS-113` |
 | `testing.md` | xUnit 形态、超时与取证、套件分层、介质切换、基准、测试特权 | `CS-201`–`CS-206` |
-| `diagnostics.md` | 五环观测模型、命名、Hub 单轨、激发与复现、棘轮 | `CS-301`–`CS-305` |
+| `diagnostics.md` | .NET 标准观测栈：`ILogger` / `ActivitySource` / `Meter` / OpenTelemetry、健康检查、零依赖桥接 | `CS-301`–`CS-306` |
 | `diagnostics-ids.md` | 诊断 ID 段位注册表（KLSG / KTSG / COH）与配置键 | 注册表 |
 | `docfx-template/` | .NET 文档站模板（样式/导航/构建/发布） | 模板 |
 
@@ -81,12 +81,12 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 |---|---|
 | ARCH-002/003 模块边界与依赖 | 项目/命名空间边界、可见性、`InternalsVisibleTo` 禁令（CS-105） |
 | ARCH-009 线格式 | 二进制布局与线消息生成器（CS-104） |
-| DEV-001 失败模型 | 异步任务观测原语、空吞分析器（CS-101/102） |
-| DEV-003 并发 | 专用线程泵域、`async void` 限制（CS-106/107） |
-| DEV-004 资源与池 | 池化租还、释放幂等（CS-103） |
+| DEV-001 失败模型 | `BackgroundService` / 仓域受管任务原语、空吞分析器（CS-101/102） |
+| DEV-003 并发 | `async void` 限制、结构切分（CS-107） |
+| DEV-004 资源与池 | 释放幂等、私有实现收尾（CS-109） |
 | CODE-007 静态门禁 | 0 警告与 `dotnet format`（CS-103/111） |
 | TEST-002 超时与取证 | 300 秒硬超时 + dump/栈工具（CS-202） |
-| DIAG 观测 | 五环模型（CS-301–305） |
+| DIAG 观测 | .NET 标准观测栈（CS-301–306）；零依赖仓按 CS-306 登记桥接 |
 
 ## 8. 成熟度目标
 

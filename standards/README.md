@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **L0 核心** | 语言无关：架构、开发、编码原则、测试、审查、安全、性能、文档、运维、分支 | `standards/core/` | `ARCH-003` 依赖单向 |
 | **L1 语言包** | 落地差异：工具链、工程布局、静态规则、惯用法、反模式、测试框架、CI 命令 | `standards/lang/<lang>/` | `CS-105` 层间 IVT 禁令 |
-| **L2 仓域** | 本仓架构红线、领域不变量、本仓判例 | 各仓 `AGENTS.md` + `docs/rules/` | 五环、KV、raft |
+| **L2 仓域** | 本仓架构红线、领域不变量、本仓判例 | 各仓 `AGENTS.md` + `docs/rules/` | Tier 五环、KV、raft |
 | **L3 门禁** | 可执行检查：门禁工作流、格式化/lint/类型检查、规范自检 | `.github/workflows/`、`standards/tools/` | `v10-ci`、`v50-standards` |
 
 **铁律**：语言包不得复述核心条款，只写落地差异；仓域规则不得上收核心。
@@ -104,5 +104,5 @@ standards/
 |---|---|---|
 | 语言通用 | 注释纪律、错误处理、测试分层 | L0 核心 |
 | 语言落地 | analyzers、`TaskSink`、`golangci-lint`、`ruff` | L1 语言包 |
-| 项目架构 | 五环登记表、KV 语义、raft 状态机 | L2 仓域 |
+| 项目架构 | Tier 五环登记表、KV 语义、raft 状态机 | L2 仓域 |
 | 内部运维 | 机群、凭据、拓扑、发布凭据 | `.github-private`（不公开） |
