@@ -53,6 +53,8 @@ jobs:
     # with:
     #   runner: linux-h
     #   toolchain_mode: preinstalled
+    # 代码规范阶段：缺省 advisory（无需配置即可运行）；切阻断加 standards_mode: 'enforce'，
+    # 契约、阈值与基线格式见 standards/ci/README.md。
     # 全量参数见 CI-GATE §7.3。
 
   v50-standards:

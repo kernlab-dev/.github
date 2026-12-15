@@ -16,6 +16,25 @@
 
 检查逻辑与规则值单源在 `standards/tools/ci-standards.py` 与各语言册，仓库不复制脚本。
 
+### 1.1 仓库接入
+
+| 情形 | 要做的事 |
+|---|---|
+| 已接 `gate.yml`，v10 指向中央 `reusable-v10-ci.yml@main` | **无需改 CI**；下一轮代码 PR 自动执行 standards 阶段（缺省 `advisory`） |
+| 本地 v10 槽位，内部转调中央 reusable | 继承；按槽位传入的 `stacks` / 路径执行，无需改 CI |
+| 本地 v10 槽位完全自写（不经中央 reusable） | **不继承**；需迁回中央 v10，或把 standards 阶段抽成公共 action 后接入 |
+| 仍用旧 reusable（`reusable-ci` 等 main 线） | 不继承；等 `dev → main` 统一后迁移 |
+| 要阻断违规 | 在 v10 的 `with:` 加 `standards_mode: 'enforce'`；可同时指定 `standards_baseline` |
+| 纯文档 PR（`docs/* → dev`） | v10 不激活，standards 阶段不执行（快车道） |
+
+接入前自检：
+
+1. 本栈配置齐全（见 §4 契约）；
+2. 工具在仓库依赖里（Node 的 `prettier` / `eslint` / `typescript`；Python 的 `ruff` / `mypy`；Go 的 `golangci-lint` 由 runner 预装）；
+3. 存量超软阈值文件已登记 `docs/rules/size-baseline.json`。
+
+缺第 1/2 项时，`advisory` 只报 notice/warning，**不等于规则已生效**；`enforce` 下缺配置直接红，CI 不会替仓库生成配置。
+
 ## 2. 阶段与顺序
 
 v10 现有栈步骤之后追加：
@@ -110,4 +129,4 @@ python3 standards/tools/ci-standards.py \
 
 ## 8. 变更
 
-改阈值、契约或豁免：先改对应语言册 → 改 `ci-standards.py` → 改本文件 → 跑 `standards-check` 与本地 `ci-standards.py` 验证。v10 为 `@main` 引用，合并即对所有接入仓生效；先以 `advisory` 验证一轮再切 `enforce`。
+改阈值、契约或豁免：先改对应语言册 → 改 `ci-standards.py` → 改本文件 → 跑 `standards-check` 与本地 `ci-standards.py` 验证。v10 为 `@main` 引用，合并即对**通过中央 v10 执行**（直接引用或槽位转调）的仓生效；完全自写的 v10 槽位不继承。先以 `advisory` 验证一轮再切 `enforce`。

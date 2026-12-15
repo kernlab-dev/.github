@@ -59,7 +59,7 @@
 |---|---|---|---|
 | `e10-policy` | 来源分支 / Tag / 版本 / CHANGELOG 强校验 | `ubuntu-latest` | `reusable-e10-policy.yml` |
 | `e20-triage` | 分诊，产出路由信号 `docs_only` | `ubuntu-latest` | `reusable-e20-triage.yml` |
-| `v10-ci` | 完整门禁（多栈 build + test） | `runner` / `runners_matrix`（缺省 `ubuntu-latest`） | `reusable-v10-ci.yml` |
+| `v10-ci` | 完整门禁（多栈 build + test + standards） | `runner` / `runners_matrix`（缺省 `ubuntu-latest`） | `reusable-v10-ci.yml` |
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
@@ -202,7 +202,7 @@
 | `standards_ref` | `main` | 中央工具仓 checkout ref |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。Go 命名与体量依赖 runner 预装的 `golangci-lint`，未预装时按上述模式处理。阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。
+执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。Go 命名与体量依赖 runner 预装的 `golangci-lint`，未预装时按上述模式处理。阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。本阶段只覆盖通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
 
 **卫星 UI 兼容形态（legacy）**：`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
