@@ -271,6 +271,13 @@
       "status": "ACTIVE"
     },
     {
+      "id": "CMP-007",
+      "level": "MUST",
+      "title": "依赖束与容器",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "DEV-001",
       "level": "MUST",
       "title": "失败模型",
