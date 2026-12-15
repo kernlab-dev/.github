@@ -10,7 +10,7 @@
 
 | 层 | 内容 | 位置 | 例子 |
 |---|---|---|---|
-| **L0 核心** | 语言无关：架构、开发、编码原则、测试、审查、安全、性能、文档、运维、分支 | `standards/core/` | `ARCH-003` 依赖单向 |
+| **L0 核心** | 语言无关：架构、开发、编码原则、体量复杂度、测试、审查、安全、性能、文档、运维、分支 | `standards/core/` | `ARCH-003` 依赖单向 |
 | **L1 语言包** | 落地差异：工具链、工程布局、静态规则、惯用法、反模式、测试框架、CI 命令 | `standards/lang/<lang>/` | `CS-105` 层间 IVT 禁令 |
 | **L2 仓域** | 本仓架构红线、领域不变量、本仓判例 | 各仓 `AGENTS.md` + `docs/rules/` | Tier 五环、KV、raft |
 | **L3 门禁** | 可执行检查：门禁工作流、格式化/lint/类型检查、规范自检 | `.github/workflows/`、`standards/tools/` | `v10-ci`、`v50-standards` |
@@ -35,6 +35,7 @@
 | 架构/设计 | `ARCH` | `core/architecture.md` |
 | 开发/实现 | `DEV` | `core/development.md` |
 | 编码原则 | `CODE` | `core/coding.md` |
+| 体量/复杂度 | `CMP` | `core/complexity.md` |
 | 测试 | `TEST` | `core/testing.md` |
 | 审查 | `REV` | `core/review.md` |
 | 安全 | `SEC` | `core/security.md` |

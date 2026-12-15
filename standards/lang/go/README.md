@@ -57,7 +57,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: go`。
 
 | 册 | 内容 | 编号段 |
 |---|---|---|
-| `coding.md` | 错误包装、context、并发、包边界、装配、日志、资源关闭、依赖与生成 | `GO-101`–`GO-108` |
+| `coding.md` | 错误包装、context、并发、包边界、装配、日志、资源关闭、依赖与生成、体量与复杂度 | `GO-101`–`GO-109` |
 | `naming.md` | 包名、文件名、类型与接口、函数、变量、常量、缩写、测试、契约面、单位 | `GO-401`–`GO-410` |
 | `testing.md` | 表驱动、临时目录、时间等待、集成门、基准 | `GO-201`–`GO-204` |
 | `service.md` | HTTP 服务、存储与迁移、输入与路径安全 | `GO-301`–`GO-303` |
@@ -73,6 +73,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: go`。
 | DEV-004 资源与池 | `defer Close`、优雅停机、连接池（GO-107） |
 | CODE-007 静态门禁 | gofmt / go vet / `-race`（GO-108 + README §4） |
 | CODE-004/009 命名 | 包名、文件、测试与契约面的 Go 口径（GO-401–GO-410） |
+| CMP-002/003 体量与职责 | 文件/函数阈值与 `golangci-lint` 映射（GO-109） |
 | TEST-001 分层 | 单元与集成门分离（GO-203） |
 | DOC-004 使用指南 | `cmd` 帮助与 README 用法 |
 

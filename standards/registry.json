@@ -5,6 +5,7 @@
     "ARCH": "core/architecture.md",
     "DEV": "core/development.md",
     "CODE": "core/coding.md",
+    "CMP": "core/complexity.md",
     "TEST": "core/testing.md",
     "REV": "core/review.md",
     "SEC": "core/security.md",
@@ -225,6 +226,48 @@
       "level": "MUST",
       "title": "命名基线与词汇",
       "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-001",
+      "level": "MUST",
+      "title": "单元与度量口径",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-002",
+      "level": "MUST",
+      "title": "函数体量与复杂度",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-003",
+      "level": "MUST",
+      "title": "类型与文件职责",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-004",
+      "level": "MUST",
+      "title": "拆分方式",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-005",
+      "level": "MUST",
+      "title": "存量基线、豁免与棘轮",
+      "volume": "core/complexity.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CMP-006",
+      "level": "SHOULD",
+      "title": "审查触发条件",
+      "volume": "core/complexity.md",
       "status": "ACTIVE"
     },
     {
@@ -767,6 +810,13 @@
       "status": "ACTIVE"
     },
     {
+      "id": "CS-115",
+      "level": "MUST",
+      "title": "体量与复杂度",
+      "volume": "lang/csharp/coding.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "CS-301",
       "level": "MUST",
       "title": "日志",
@@ -893,6 +943,13 @@
       "status": "ACTIVE"
     },
     {
+      "id": "TS-101",
+      "level": "MUST",
+      "title": "体量与复杂度",
+      "volume": "lang/typescript/coding.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "TS-401",
       "level": "MUST",
       "title": "文件与目录",
@@ -1015,6 +1072,13 @@
       "id": "PY-110",
       "level": "MUST",
       "title": "导入与副作用",
+      "volume": "lang/python/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-111",
+      "level": "MUST",
+      "title": "体量与复杂度",
       "volume": "lang/python/coding.md",
       "status": "ACTIVE"
     },
@@ -1190,6 +1254,13 @@
       "id": "GO-108",
       "level": "MUST",
       "title": "依赖与生成",
+      "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-109",
+      "level": "MUST",
+      "title": "体量与复杂度",
       "volume": "lang/go/coding.md",
       "status": "ACTIVE"
     },

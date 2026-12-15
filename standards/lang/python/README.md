@@ -56,7 +56,7 @@ Python 仓模板见 [`../../templates/repo/python/`](../../templates/repo/python
 
 | 册 | 内容 | 编号段 |
 |---|---|---|
-| `coding.md` | 类型注解、异常、资源、并发、依赖与打包、配置与密钥、日志、CLI、输入安全、导入副作用 | `PY-101`–`PY-110` |
+| `coding.md` | 类型注解、异常、资源、并发、依赖与打包、配置与密钥、日志、CLI、输入安全、导入副作用、体量与复杂度 | `PY-101`–`PY-111` |
 | `naming.md` | 模块、类与异常、函数与变量、常量、缩写、测试、导出面、单位与金额 | `PY-401`–`PY-408` |
 | `testing.md` | pytest 形态、时间等待、集成门、覆盖率与基准 | `PY-201`–`PY-204` |
 | `ml.md` | 模型产物、设备与批处理、可复现、长任务资源、数据边界 | `PY-301`–`PY-305` |
@@ -73,6 +73,7 @@ Python 仓模板见 [`../../templates/repo/python/`](../../templates/repo/python
 | DEV-005 API 契约 | 类型注解即公开面（PY-101） |
 | CODE-007 静态门禁 | ruff format/check + mypy（README §4） |
 | CODE-004/009 命名 | 模块、测试与导出面的 Python 口径（PY-401–PY-408） |
+| CMP-002/003 体量与职责 | 模块/函数阈值与 `ruff` 映射（PY-111） |
 | TEST-001 分层 | 单元/集成 marker 分离（PY-203） |
 
 ## 7. 成熟度目标

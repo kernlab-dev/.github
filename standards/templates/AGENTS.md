@@ -37,7 +37,7 @@
 
 | 想找什么 | 去哪读 |
 |---|---|
-| 组织核心规范 | `standards/core/`（ARCH / DEV / CODE / TEST / REV / SEC / PERF / DOC / OPS / BR） |
+| 组织核心规范 | `standards/core/`（ARCH / DEV / CODE / CMP / TEST / REV / SEC / PERF / DOC / OPS / BR） |
 | 语言落地规范 | `standards/lang/<语言>/`（coding / naming / testing / 语言专项册） |
 | 门禁模型与节点契约 | `CI-GATE.md` |
 | 本仓域规则 | `docs/rules/`（如启用） |
@@ -70,6 +70,7 @@
 | 设计/架构 | `core/architecture.md` + 本仓 `docs/rules/design.md` | 设计文档字段齐全；模块边界；依赖单向；单写者状态；容量与降级有账 |
 | 编码 | `core/coding.md` + `lang/<语言>/coding.md` + `lang/<语言>/naming.md` + 本仓 `docs/rules/coding.md` | 命名按语言册（文件/类型/测试/契约面）；公开名改名=契约变更；注释只写当前契约；无空吞；0 警告；常量登记；生成物禁手改 |
 | 实现 | `core/development.md` | 失败可辨；取消是预算；资源租还配对；无未观测异步任务 |
+| 体量/复杂度 | `core/complexity.md` + `lang/<语言>/coding.md` | 函数 50/80 行、复杂度 15、嵌套 4、参数 5；文件与类型按语言册；生成物/迁移/快照豁免；存量基线只降不升 |
 | 测试 | `core/testing.md` + `lang/<语言>/testing.md` + 本仓 `docs/rules/testing.md` | 分层；Skip 底线；超时先取证；确定性故障格；flake=bug |
 | 审查 | `core/review.md` + 本仓 `docs/rules/review.md` | 证据优先；A–H 多维；三态结论；记录随分支 |
 | 安全 | `core/security.md` + 本仓 `docs/rules/security.md` | 威胁模型；fail-closed；无降级；输入先验；密钥不落日志 |

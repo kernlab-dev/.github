@@ -1,7 +1,7 @@
 # TypeScript / Web 语言包
 
 > **文档类型**：规范（语言包）｜**状态**：部分生效（命名册生效，工具链与运行规则规划中）｜**所有者**：Web 工程 owner｜**适用**：Node、TypeScript、JavaScript、Vue 仓库
-> **关联**：`../../core/`、`naming.md`、`../../README.md`
+> **关联**：`../../core/`、`coding.md`、`naming.md`、`../../README.md`
 
 ## 1. 范围
 
@@ -58,11 +58,12 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: node`；自建机使用 `toolcha
 
 | 册 | 内容 | 编号段 |
 |---|---|---|
+| `coding.md` | 体量与复杂度（文件/SFC、函数、嵌套、参数、依赖） | `TS-101` |
 | `naming.md` | 文件与目录、类型、变量与函数、缩写、Vue 组件、测试、契约面、单位与金额 | `TS-401`–`TS-408` |
 
 ## 7. 待落地
 
-规则编号段 `TS-1xx`（编码）、`TS-2xx`（测试）、`TS-3xx`（Vue/组件）在 `registry.json` 注册后生效。
+`TS-1xx` 目前只登记体量条款 `TS-101`；其余编码规则与 `TS-2xx`（测试）、`TS-3xx`（Vue/组件）在 `registry.json` 注册后生效。
 抽取来源：现有 TS/Vue 仓的 ESLint 配置、组件结构与测试实践。
 
 ## 8. 与核心册的映射（草案）
@@ -74,5 +75,6 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: node`；自建机使用 `toolcha
 | DEV-005 API 契约 | 公开导出面最小；类型是契约 |
 | CODE-007 静态门禁 | prettier/eslint/tsc 三门 |
 | CODE-004/009 命名 | 文件、类型、Vue 组件与契约面口径（TS-401–TS-408） |
+| CMP-002/003 体量与职责 | 文件/SFC/函数阈值与 ESLint 映射（TS-101） |
 | TEST-001 分层 | 单元 / 组件 / e2e 分目录 |
 | DOC-004 使用指南 | 组件文档与示例 |

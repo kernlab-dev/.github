@@ -22,6 +22,7 @@
 | PY-108 | MUST | CLI 用 `argparse` + `__main__` 入口；幂等；退出码明确 | 脚本审查 |
 | PY-109 | MUST | 不可信输入禁 pickle/marshal、yaml 用 safe_load、subprocess 禁 shell | 安全扫描 |
 | PY-110 | MUST | import 无副作用：不联网/不写盘/不起子进程；入口显式 | 导入审计 |
+| PY-111 | MUST | 体量与复杂度：模块 400/800、函数 40/80、复杂度 15、依赖 8 | ruff/审查 |
 
 ## 3. 规则
 
@@ -115,6 +116,15 @@
 - **例外**：纯常量与类型定义。
 - **判例**：仓 `docs/cases/` 索引。
 
+### PY-111 体量与复杂度
+
+- **级别**：MUST
+- **规则**：模块有效行软阈值 400、硬上限 800；函数有效行 40/80；圈复杂度 10/15；嵌套深度 3/4；参数个数 4/5（`self` / `cls` 不计）；单类公共方法 20/30；直接依赖 5/8。模块按领域拆分，禁止把新增逻辑继续堆进 `utils.py` / `common.py`。`ruff` 启用 `C901`（配合 `[tool.ruff.lint.mccabe] max-complexity = 10`）、`PLR0912`、`PLR0913`、`PLR0915`；测试与迁移目录按 `per-file-ignores` 豁免行数与语句数，但函数复杂度仍受约束。
+- **理由**：Python 模块常被当作杂物抽屉；圈复杂度与参数个数是唯一能静态判定"这个函数已经装不下"的信号。
+- **检查**：`ruff check`；行数与基线脚本；审查。
+- **例外**：迁移、生成代码、vendored 与测试 fixture 按路径豁免；`scripts/` 下的单文件脚本按模块硬上限执行，不因"一次性"放宽。
+- **判例**：仓 `docs/cases/` 索引。
+
 ## 4. 审查核对清单
 
 - [ ] PY-101 公共接口注解完整、无裸 Any、mypy 通过？
@@ -127,6 +137,7 @@
 - [ ] PY-108 `__main__` + argparse、幂等、stdout/stderr 分离？
 - [ ] PY-109 无 pickle/marshal、yaml safe_load、subprocess 无 shell？
 - [ ] PY-110 import 无副作用、入口显式？
+- [ ] PY-111 模块/函数行数、复杂度、公共方法与依赖在阈值内？
 
 ## 5. 关联与边界
 

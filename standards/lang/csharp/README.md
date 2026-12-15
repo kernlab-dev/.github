@@ -69,7 +69,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 
 | 册 | 内容 | 编号段 |
 |---|---|---|
-| `coding.md` | 注释/空吞、后台任务、编译红线、常量与布局、IVT、装配（DI/Options）、结构切分、参数预算、跨仓契约 | `CS-101`–`CS-113` |
+| `coding.md` | 注释/空吞、后台任务、编译红线、常量与布局、IVT、装配（DI/Options）、结构切分、参数预算、跨仓契约、体量与复杂度 | `CS-101`–`CS-115` |
 | `naming.md` | `.editorconfig` 命名样式、CA 命名规则、类型/文件、成员/字段、缩写、测试、契约面 | `CS-401`–`CS-406` |
 | `testing.md` | xUnit 形态、超时与取证、套件分层、介质切换、基准、测试特权 | `CS-201`–`CS-206` |
 | `diagnostics.md` | .NET 标准观测栈：`ILogger` / `ActivitySource` / `Meter` / OpenTelemetry、健康检查、零依赖桥接 | `CS-301`–`CS-306` |
@@ -95,6 +95,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | DEV-004 资源与池 | 释放幂等、私有实现收尾（CS-109） |
 | CODE-007 静态门禁 | 0 警告与 `dotnet format`（CS-103/111） |
 | CODE-004/009 命名 | `.editorconfig` 命名样式与分析器强制、测试与契约面口径（CS-401–406） |
+| CMP-002/003 体量与职责 | 文件/方法/类型阈值与分析器映射（CS-115） |
 | TEST-002 超时与取证 | 300 秒硬超时 + dump/栈工具（CS-202） |
 | DIAG 观测 | .NET 标准观测栈（CS-301–306）；零依赖仓按 CS-306 登记桥接 |
 
