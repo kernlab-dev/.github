@@ -250,7 +250,7 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 | 项 | 规定 |
 |---|---|
 | 托管机 | `toolchain_mode: setup`；setup-* 动作带缓存，版本由仓参数钉定 |
-| 自建机 | `toolchain_mode: preinstalled`；基线由 `ops-kit/images/ci-runner/install.sh` 钉版安装，版本清单回写 CI-INFRA §1.4 |
+| 自建机 | `toolchain_mode: preinstalled`；基线由 `ops-kit/images/ci-runner/install.sh` 钉版安装，版本清单回写 `.github-private/ops/ci/inventory.md` §4 |
 | 缺工具 | `preinstalled` 预检失败 → 红，日志给出安装器路径与缺失项；不得在作业内 fallback 安装 |
 | 缓存 | NuGet `~/.nuget/packages`、npm `~/.cache/npm`、uv `~/.cache/uv`、Go `~/go/pkg/mod` + `~/.cache/go-build`（`HOME=/home/runner`，作业间持久） |
 | 容器 | Docker 与 compose 预装；runner 在 `docker` 组（免 sudo）；镜像加速口径见 CI-INFRA §1.4 |
