@@ -176,7 +176,7 @@ def check_node(root: Path, report: Report) -> None:
         report.add(Finding("error", "contract", "node：缺 package.json", "package.json"))
     if not (root / "tsconfig.json").is_file():
         report.add(Finding("error", "contract", "node：缺 tsconfig.json（strict 类型检查）", "tsconfig.json"))
-    eslint = find_first(root, ("eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", ".eslintrc", ".eslintrc.js", ".eslintrc.cjs", ".eslintrc.json"))
+    eslint = find_first(root, ("eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", ".eslintrc", ".eslintrc.js", ".eslintrc.cjs", ".eslintrc.json", ".eslintrc.yml", ".eslintrc.yaml"))
     if eslint is None:
         report.add(Finding("error", "contract", "node：缺 ESLint 配置", "eslint.config.js"))
     else:
