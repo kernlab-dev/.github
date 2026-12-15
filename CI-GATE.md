@@ -1,17 +1,21 @@
 # KernLab CI 门禁规范（Gate）
 
-> **文档类型**：规范（Normative）｜**正典版本**：2026-12-14｜**适用**：kernlab-dev 组织全部代码仓
-> **关联**：[standards/README.md](standards/README.md)（工程标准正典）·
-> [CI-INFRA.md](https://github.com/kernlab-dev/.github-private/blob/main/ops/ci/README.md)（资源池 / runner / 工具链 / 自愈）·
-> [BRANCHING.md](https://github.com/kernlab-dev/.github-private/blob/main/ops/BRANCHING.md)（分支与合并）·
-> [RELEASE.md](https://github.com/kernlab-dev/.github-private/blob/main/ops/RELEASE.md)（发布流转）·
-> [VERSIONING.md](VERSIONING.md)（对外版本承诺）
+> **文档类型**：规范｜**状态**：生效｜**适用**：kernlab-dev 组织全部代码仓
+> **关联**：[`standards/README.md`](standards/README.md)（工程标准正典）· [`.github-private/ops/ci/`](https://github.com/kernlab-dev/.github-private/tree/main/ops/ci)（资源池 / runner / 工具链 / 自愈）· [`.github-private/ops/BRANCHING.md`](https://github.com/kernlab-dev/.github-private/blob/main/ops/BRANCHING.md)（分支）· [`.github-private/ops/RELEASE.md`](https://github.com/kernlab-dev/.github-private/blob/main/ops/RELEASE.md)（发布）· [`.github-private/cases/ci-gate.md`](https://github.com/kernlab-dev/.github-private/blob/main/cases/ci-gate.md)（判例）· [`VERSIONING.md`](VERSIONING.md)
 
-## 1. 范围
+## 1. 定位与范围
 
 本文件规定组织内所有仓库的 CI 门禁形态：唯一入口、节点注册表、路由矩阵、节点契约、工具链契约、安全边界与变更规则。
-执行实现位于组织单源 reusable（本仓 `.github/workflows/reusable-*.yml`）；各仓 `gate.yml` 只做接线。
-资源容量、runner 机群、自愈与监控见 CI-INFRA；判例与事故记录见 CI-INFRA §9，本文件不复述。
+执行实现单源在本仓 `.github/workflows/reusable-*.yml`；各仓 `gate.yml` 只做触发、接线与仓参数。
+
+**两类"规范检查"不得混淆**：
+
+| 阶段 | 检查对象 | 载体 | 节点 |
+|---|---|---|---|
+| **代码规范阶段** | 源码格式、命名、体量、配置契约 | v10 内嵌步骤 | `v10-ci` |
+| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `v50-standards` |
+
+资源容量、runner 机群、自愈与监控见私有仓 `ops/ci/`；事故与判例见 `cases/ci-gate.md`，本文件不复述。
 
 ## 2. 术语
 
@@ -22,6 +26,7 @@
 | **层码** | 节点所属层：`e` 入口 / `v` 验证 / `m` 汇合 / `r` 发布 / `w` 文档站 / `o` 运维 |
 | **reusable** | 组织单源可复用工作流 `kernlab-dev/.github/.github/workflows/reusable-<节点码>.yml` |
 | **槽位** | 仓内 `workflow_call` 文件 `<节点码>.yml`，用于替代 reusable 的仓专属形态 |
+| **代码规范阶段** | v10 内嵌的契约校验、体量度量与 format/lint/type 门（advisory / enforce） |
 | **快速通道** | `docs/*` → `dev` 且 diff 纯文档的 PR 路径（免全量 CI，自动合并） |
 | **重线** | 长耗时验证（AOT / 长稳 / 全矩阵），只在 `schedule` / `dispatch` / `push main` 激活 |
 
@@ -33,7 +38,7 @@
 | **INV-2 入口恒跑** | `e10-policy` 与 `e20-triage` 不挂任何 `if`，任何事件都执行。 |
 | **INV-3 唯一合法红** | `e10-policy` 红 = 非法输入，下游短路是正确行为；其余节点不得用跳过伪装成功，也不得失败后假绿。 |
 | **INV-4 显式传递** | 凡挂 `needs` 的节点一律显式求值：`!cancelled() && needs.<父>.result == 'success' && <业务条件>`；禁用隐式 `success()`。 |
-| **INV-5 单源收口** | 执行逻辑只在 reusable；`gate.yml` 只含触发块、节点接线、仓参数。 |
+| **INV-5 单源收口** | 执行逻辑只在 reusable；`gate.yml` 只含触发块、节点接线与仓参数。 |
 | **INV-6 命名** | 节点码 `<层码><序号>-<语义名>`（全小写 kebab）；reusable 文件名 `reusable-<节点码>.yml`；槽位文件名 `<节点码>.yml`。新增节点必须落入既有层码；新增层码须先改本文件。 |
 | **INV-7 顶层授权** | `gate.yml` 顶层固定 `contents: read` + `id-token: write`。r10 的 OIDC 发布权限由 caller 顶层授予，缺失 = 整条 workflow `startup_failure`。 |
 | **INV-8 时长红线** | 非 `main` 分支的单 job 硬上限 30 分钟（`timeout-minutes: 30`）。超线验证必须移入 `v40-heavy`（只在 `schedule` / `dispatch` / `push main` 跑）。 |
@@ -50,7 +55,7 @@
 | 触发 | `push: branches [main], tags ['v*']`；`pull_request: branches [main, dev]`；`schedule`（仓按需）；`workflow_dispatch` |
 | 并发组 | `gate-${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: true` |
 | 权限 | `contents: read`、`id-token: write` |
-| 节点 | `e10-policy`、`e20-triage` 恒在；`v10-ci`、`v30-docs`、`m10-docs-merge` 为缺省接线；`v20-extension`、`v40-heavy` 按需启用；`r10-release`、`w10-docs-deploy` 自带触发自守卫 |
+| 节点 | `e10-policy`、`e20-triage` 恒在；`v10-ci`、`v30-docs`、`m10-docs-merge`、`v50-standards` 为缺省接线；`v20-extension`、`v40-heavy` 按需启用；`r10-release`、`w10-docs-deploy` 自带触发自守卫 |
 | 模板 | `workflow-templates/gate.yml`（新建仓从 Actions 页实例化） |
 
 ## 5. 节点注册表
@@ -59,11 +64,11 @@
 |---|---|---|---|
 | `e10-policy` | 来源分支 / Tag / 版本 / CHANGELOG 强校验 | `ubuntu-latest` | `reusable-e10-policy.yml` |
 | `e20-triage` | 分诊，产出路由信号 `docs_only` | `ubuntu-latest` | `reusable-e20-triage.yml` |
-| `v10-ci` | 完整门禁（多栈 build + test + standards） | `runner` / `runners_matrix`（缺省 `ubuntu-latest`） | `reusable-v10-ci.yml` |
+| `v10-ci` | 完整门禁（多栈 build + test + 代码规范阶段） | `runner` / `runners_matrix`（缺省 `ubuntu-latest`） | `reusable-v10-ci.yml` |
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
-| `v50-standards` | 规范自检（编号登记 / 册结构 / 禁叙事 / 链接） | `ubuntu-latest` | `reusable-v50-standards.yml` |
+| `v50-standards` | 规范语料自检（编号登记 / 册结构 / 禁叙事 / 链接） | `ubuntu-latest` | `reusable-v50-standards.yml` |
 | `m10-docs-merge` | 快速通道 squash 合并 + 删临时分支 | `ubuntu-latest` | `reusable-m10-docs-merge.yml` |
 | `r10-release` | 发布管线（build → pack → publish） | `ubuntu-latest` | `reusable-r10-release.yml` |
 | `w10-docs-deploy` | 文档站构建 → 聚合 → 上站 | `ubuntu-latest` | `reusable-w10-docs-deploy.yml` |
@@ -85,18 +90,20 @@
 | `w10-docs-deploy` | `push main`（内部再判参数与文档路径） | `ubuntu-latest` |
 
 **快速通道** = 来源 `docs/*` ∧ 目标 `dev` ∧ diff 纯文档。`.github/**` 恒非文档。
-**发布 PR 编译模式**：来源 `chore/release-*` ∧ 目标 `dev` → v10 只构建不跑测试（版本 bump 零代码变更）。
+**发布 PR 编译模式**：来源 `chore/release-*` ∧ 目标 `dev` → v10 只构建不跑测试（版本 bump 零代码变更）；代码规范阶段仍随 v10 执行。
 
 | 场景 | 激活节点 |
 |---|---|
-| `docs/*` 纯文档 PR → dev | e10, e20, v30, m10（约 2 分钟） |
-| `feat/*` / `fix/*` 代码 PR → dev | e10, e20, v10, v20 |
+| `docs/*` 纯文档 PR → dev | e10, e20, v30, m10, v50（v50 无规范语料时 notice 跳过） |
+| `feat/*` / `fix/*` 代码 PR → dev | e10, e20, v10, v20*, v50 |
 | `docs/*` 夹代码 PR → dev | 同上（triage 判 false） |
 | 非法来源 PR（如 `feat/* → main`） | e10 红，全链短路（秒级） |
-| `push main` | e10, e20, v40, w10（内部守卫） |
+| `push main` | e10, e20, v10, v40*, v50, w10（内部守卫） |
 | tag `v*` push | e10（tag policy）, r10 |
-| `schedule` | e10, e20, v40 |
-| `workflow_dispatch` | e10, e20 + inputs 指定节点 |
+| `schedule` | e10, e20, v40* |
+| `workflow_dispatch` | e10, e20, v10, v40*, v50（v20/v30/m10/r10/w10 因事件或业务条件不激活） |
+
+`*` = 仓按需启用的节点。**代码规范阶段不是独立节点**：它随 v10 执行；完全自写的 v10 槽位不继承，需迁回中央 v10 或在槽位内单独接入。
 
 ## 7. 节点契约
 
@@ -133,16 +140,16 @@
 
 单 job，`timeout-minutes: 30`，`runs-on` 取自 `runners_matrix`（JSON 数组）或单腿 `runner`。
 
-**栈选择**：
+#### 7.3.1 栈选择与执行顺序
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
 | `stacks` | `dotnet` | 逗号分隔的栈集合：`dotnet` / `node` / `python` / `go`。未知值 → 红 |
 | `toolchain_mode` | `setup` | `setup` = 托管机，用 setup-* 动作下载并缓存；`preinstalled` = 自建机，只断言不下载（INV-9） |
 
-**执行顺序固定**：`node → python → go → dotnet`。`node` 前置是硬约束（卫星 UI 构建产物在 .NET 构建期内嵌）；`stacks` 只表达集合，不表达顺序。
+执行顺序固定：`node → python → go → dotnet`。`node` 前置是硬约束（卫星 UI 构建产物在 .NET 构建期内嵌）；`stacks` 只表达集合，不表达顺序。
 
-**dotnet 栈**：
+#### 7.3.2 dotnet 栈
 
 | 输入 | 缺省 |
 |---|---|
@@ -156,7 +163,7 @@
 | `use_setup_dotnet` | `true`（`preinstalled` 模式下无效） |
 | `install_aot_toolchain` | `false`（`setup` 模式 apt 安装；`preinstalled` 模式只断言 clang/zlib） |
 
-**node 栈**：
+#### 7.3.3 node 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -167,7 +174,7 @@
 
 包管理器按锁文件自动选择：`pnpm-lock.yaml` → pnpm、`yarn.lock` → yarn、`package-lock.json` → `npm ci`、无锁 → `npm install`。
 
-**python 栈**：
+#### 7.3.4 python 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -179,11 +186,9 @@
 | `python_type_command` | `mypy src` | 同上 |
 | `python_test_command` | `pytest -q` | 同上 |
 
-执行顺序：`uv sync → format → lint → type → test`。
+执行顺序：`uv sync → format → lint → type → test`。存在 `uv.lock` → `uv sync --frozen`；否则 `uv sync`。
 
-依赖同步：存在 `uv.lock` → `uv sync --frozen`；否则 `uv sync`。
-
-**go 栈**：
+#### 7.3.5 go 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -193,7 +198,7 @@
 
 构建序列：`go build ./...` → `go vet ./...` → `go test ./...`。
 
-**standards 阶段（v10 内嵌）**：
+#### 7.3.6 代码规范阶段
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -202,39 +207,35 @@
 | `standards_ref` | `main` | 中央工具仓 checkout ref |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。Go 命名与体量依赖 runner 预装的 `golangci-lint`，未预装时按上述模式处理。阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。本阶段只覆盖通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
+执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。
 
-**卫星 UI 兼容形态（legacy）**：`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
+- 契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。
+- Go 命名与体量依赖 runner 预装的 `golangci-lint`；未预装时 `advisory` 记 notice，`enforce` 红。
+- 阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。
+- 覆盖范围只限通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
+- 本阶段按 Linux runner 设计；Windows 腿需仓槽位自行接入。
+
+#### 7.3.7 卫星 UI 兼容形态（legacy）
+
+`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
 ### 7.4 `v20-extension`
 
 仓槽位形态。约束：`needs` 显式求值（INV-4）、`timeout-minutes ≤ 30`（INV-8）、自建机步骤遵守 INV-9、不得复用 r10/w10 的 secrets。
 
-### 7.5 `v30-docs` / `m10-docs-merge`
+### 7.5 `v30-docs`
 
-- `v30-docs`：解析 diff 中 `.md` / `.mdx` 的站内相对链接，死链 → 红（`timeout-minutes: 5`）。
-- `m10-docs-merge`：合并前复核 head 是否推进（推进 = 判定作废，由新 run 接手）与 `mergeable`；`DOCS_MERGE_PAT` 未配置时**显式跳过并告警**（不假绿）。
+解析 diff 中 `.md` / `.mdx` 的站内相对链接，死链 → 红（`timeout-minutes: 5`）。
 
-### 7.6 `v40-heavy`
+### 7.6 `m10-docs-merge`
 
-只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见 CI-INFRA §1.5。
+合并前复核 head 是否推进（推进 = 判定作废，由新 run 接手）与 `mergeable`；`DOCS_MERGE_PAT` 未配置时**显式跳过并告警**（不假绿）。
 
-### 7.7 `r10-release`
+### 7.7 `v40-heavy`
 
-内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
-关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
-OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
+只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
 
-### 7.8 `w10-docs-deploy`
-
-双守卫内建：①`product` / `project_paths` 未配置 → 恒成功空转；②`push main` 无文档路径 → 显式跳过。
-有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
-
-### 7.9 `o10-nuget-unlist`
-
-运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 RELEASE.md §10。
-
-### 7.10 `v50-standards`
+### 7.8 `v50-standards`
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -244,6 +245,22 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 - `refs`：拉取组织 `standards/registry.json`，校验仓内 `docs/rules/**` 出现的规则编号全部已登记；未登记即红。
 - 无规范语料（既无 `standards/` 也无 `docs/rules/`）→ notice 跳过，不假绿。
 - 规则正典仓 `kernlab-dev/.github` 无产品入口，使用独立自检工作流 `standards-selfcheck.yml` 调本节点；该仓不受 INV-1 单入口约束。
+- 本节点只查**规范文档/编号**，不查代码；代码规范见 §7.3.6。
+
+### 7.9 `r10-release`
+
+内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
+关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
+OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
+
+### 7.10 `w10-docs-deploy`
+
+双守卫内建：①`product` / `project_paths` 未配置 → 恒成功空转；②`push main` 无文档路径 → 显式跳过。
+有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
+
+### 7.11 `o10-nuget-unlist`
+
+运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 `ops/RELEASE.md`。
 
 ## 8. 工具链契约
 
@@ -251,9 +268,10 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 |---|---|
 | 托管机 | `toolchain_mode: setup`；setup-* 动作带缓存，版本由仓参数钉定 |
 | 自建机 | `toolchain_mode: preinstalled`；基线由 `ops-kit/images/ci-runner/install.sh` 钉版安装，版本清单回写 `.github-private/ops/ci/inventory.md` §4 |
+| Go 静态检查 | `golangci-lint` 2.16.0 四机预装（代码规范阶段使用） |
 | 缺工具 | `preinstalled` 预检失败 → 红，日志给出安装器路径与缺失项；不得在作业内 fallback 安装 |
 | 缓存 | NuGet `~/.nuget/packages`、npm `~/.cache/npm`、uv `~/.cache/uv`、Go `~/go/pkg/mod` + `~/.cache/go-build`（`HOME=/home/runner`，作业间持久） |
-| 容器 | Docker 与 compose 预装；runner 在 `docker` 组（免 sudo）；镜像加速口径见 CI-INFRA §1.4 |
+| 容器 | Docker 与 compose 预装；runner 在 `docker` 组（免 sudo）；镜像加速口径见 `.github-private/ops/ci/inventory.md` |
 | 升级 | 四机同步；单机升级禁止（job 轮转不可复现） |
 
 ## 9. 安全边界
@@ -262,6 +280,7 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 |---|---|
 | 权限 | 顶层只给 `contents: read` + `id-token: write`；节点内不提升 |
 | secrets | 只在 `r10-release`（`NUGET_*`）、`w10-docs-deploy`（`DOCS_SYNC_TOKEN`）、`m10-docs-merge`（`DOCS_MERGE_PAT`）做映射 |
+| 代码规范工具 | 只读 checkout 中央 `.github`（`standards_ref`，缺省 `main`），不投递 secrets；ref 变更与 reusable 引用同属供应链面 |
 | fork PR | GitHub 原生不投递 secrets；同仓 PR 的 secrets 只在被映射节点可见 |
 | 组织 secret | Free 计划对私有仓不投递，必须每仓各配一份（送达以运行期探针为准） |
 | PAT | `DOCS_MERGE_PAT` = Contents RW + Pull requests RW，专用 machine 账号；禁用 `GITHUB_TOKEN` 做合并身份 |
@@ -272,27 +291,23 @@ OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 | 变更对象 | 规则 |
 |---|---|
 | `gate.yml` | 合并前必须 `workflow_dispatch` 冒烟（至少 PR + tag 两类事件）；本地先过 actionlint。单文件形态下语法错误波及全事件（含发布） |
-| reusable | 先在 `ci-gate-lab` 以分支引用冒烟全部受影响路径，再提 PR；合并后各仓无需改动即生效 |
+| reusable | 先在 `ci-gate-lab` 以分支引用冒烟全部受影响路径，再提 PR；合并后**通过中央 reusable 执行**的仓无需改动即生效，完全自写的 v10 槽位不继承 |
 | 模板与文档 | 本仓 `.github` 为规则正典仓：纯文档改动可直推 `main`（BRANCHING §1.5）；触碰 workflow 走 PR |
-| 版本 | 文档头部日期制正典版本；修订只在本表追加一行 |
-
-| 版本 | 变更 |
-|---|---|
-| 2026-12-14 | 重写为规范形态：不变量编号化、节点契约与多栈（dotnet/node/python/go）入册、工具链预装契约（INV-9） |
-| 2026-11-12 | 单入口定稿（release / docs-deploy 并入）、节点命名规范化 |
+| 修订记录 | 由 git 历史承载；本规范不写变更日志、不嵌日期 |
 
 ## 附录 A 仓接入清单
 
 1. `.github/workflows/gate.yml` 从 `workflow-templates/gate.yml` 实例化，工作流名保持 `Gate`。
 2. 配 `e10` 的 `version_project` / `changelog_file`（不校验版本则留空）。
-3. 选择 `v10` 形态：简单 .NET 仓零参数；多栈仓写 `stacks` 与各栈路径；不合群的门禁换槽位文件。
+3. 选择 `v10` 形态：简单 .NET 仓零参数；多栈仓写 `stacks` 与各栈路径。**自写 v10 槽位不继承代码规范阶段**，优先让槽位转调中央 reusable。
 4. 自建机作业：`runner: linux-h` + `toolchain_mode: preinstalled`；先确认机器已按 §8 基线装好。
-5. 需要长线：启用 `v40-heavy` 并给 `schedule`。
-6. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
-7. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
-8. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
-9. 启用 `v50-standards`（建议缺省开启）；规则正典仓用 `standards-selfcheck.yml` 自检。
+5. 代码规范阶段：缺省 `advisory` 自动运行；切阻断加 `standards_mode: 'enforce'`，并补齐本栈配置与 `docs/rules/size-baseline.json`。
+6. 需要长线：启用 `v40-heavy` 并给 `schedule`。
+7. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
+8. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
+9. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
+10. 启用 `v50-standards`（建议缺省开启）；规则正典仓用 `standards-selfcheck.yml` 自检。
 
 ## 附录 B 判例索引
 
-失败模式与事故判例统一登记在 CI-INFRA §9（含传递 skip、reusable 输入面误接、rerun 快照、取消传播、迁移齐发压池等）。本规范只订正行为，不复制判例叙述。
+失败模式与事故判例统一登记在 `.github-private/cases/ci-gate.md`（含传递 skip、reusable 输入面误接、rerun 快照、取消传播、迁移齐发压池等）。本规范只订正行为，不复制判例叙述。

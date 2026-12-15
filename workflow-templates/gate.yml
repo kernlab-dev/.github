@@ -2,7 +2,7 @@ name: Gate
 
 # KernLab 家族单入口（每仓唯一 workflow）：规范见组织 CI-GATE.md
 # 本文件是纯接线：入口层继承组织 reusable；缺省 v10 适配简单仓（tests/*/*.csproj 顺序跑）。
-# 扩展/重线/发布/文档站节点按需启用（见末尾注释块与 CI-GATE §8 完整形态）。
+# 扩展/重线/发布/文档站节点按需启用（见末尾注释块与 CI-GATE §7 节点契约）。
 
 on:
   push:
@@ -19,7 +19,7 @@ concurrency:
 permissions:
   contents: read
   # ★ r10-release 的 OIDC publish 要求顶层 id-token: write——缺授权 = 整个 workflow
-  #   startup_failure（Loom alpha.7 / repo-template 实锤，CI-GATE §5 判例④）
+  #   startup_failure（Loom alpha.7 / repo-template 实锤，判例见 .github-private/cases/ci-gate.md）
   id-token: write
 
 jobs:
@@ -65,7 +65,7 @@ jobs:
           github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
     uses: kernlab-dev/.github/.github/workflows/reusable-v50-standards.yml@main
     # 仓内有 standards/ → corpus；有 docs/rules/ → refs；两者皆无 → notice 跳过。
-    # 契约见 CI-GATE §7.10。
+    # 契约见 CI-GATE §7.8。
 
   # ── docs 快速通道（配 DOCS_MERGE_PAT 仓 secret 后自动合并生效）──
   v30-docs:
@@ -87,7 +87,7 @@ jobs:
     secrets:
       DOCS_MERGE_PAT: ${{ secrets.DOCS_MERGE_PAT }}
 
-  # ── 按需启用（打开注释 + 补仓参数；完整形态见 CI-GATE §8）──
+  # ── 按需启用（打开注释 + 补仓参数；完整形态见 CI-GATE §7）──
   # v20-extension:  仓扩展验证（自建池/外部端点链）
   # v40-heavy:      重线 AOT/长稳/全矩阵（schedule/dispatch/push main）
   r10-release:

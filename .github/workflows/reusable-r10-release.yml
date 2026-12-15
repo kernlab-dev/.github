@@ -164,7 +164,7 @@ jobs:
       # ★ 双模发布（2026-11-12）：优先 API key（secrets.NUGET_API_KEY 在场即用——确定性路径，
       #   组织中央 key 全 KernLab.* 通用）；缺席回退 OIDC Trusted Publishing（政策须在 key 同账号
       #   名下且 Active——kernlab-gate 政策判例：字段/激活/账号三者全对仍 401 no-matching 的
-      #   排障实录见 CI-GATE §5）。推送统一 --skip-duplicate，重跑幂等。
+      #   排障实录见 .github-private/cases/ci-gate.md）。推送统一 --skip-duplicate，重跑幂等。
       - name: NuGet login (OIDC to temp API key) — API key 缺席时
         if: env.NUGET_API_KEY == ''
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
