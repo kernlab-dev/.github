@@ -29,6 +29,7 @@
 ## 4. 质量与交付
 
 - **零警告红线**：编译警告视为缺陷；抑制必须带理由并限定范围（`standards/core/coding.md` CODE-007）。
+- **命名基线**：英文标识符、一词一义、多词可切分；各语言分册见 `standards/lang/<语言>/naming.md`，公开名改名按契约变更处理（`standards/core/coding.md` CODE-009）。
 - **测试是质量门**：分层、Skip 底线、超时先取证、flake 按缺陷处理（`standards/core/testing.md`）。
 - **审查三态**：PASS / FAIL / NO-GATE；结论必须主体验证并覆盖 A–H 维度（`standards/core/review.md`）。
 - **文档分型**：规范、指南、决策、判例、台账、设计各归其位；规范不写过程叙事（`standards/core/documentation.md`）。

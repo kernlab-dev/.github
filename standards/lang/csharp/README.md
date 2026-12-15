@@ -1,11 +1,11 @@
 # C# 语言包
 
 > **文档类型**：规范（语言包）｜**状态**：生效｜**所有者**：C# 工程 owner｜**适用**：.NET / C# 仓库
-> **关联**：`../../core/`（语言无关条款）、`coding.md`、`testing.md`、`diagnostics.md`
+> **关联**：`../../core/`（语言无关条款）、`coding.md`、`naming.md`、`testing.md`、`diagnostics.md`
 
 ## 1. 范围
 
-本包只写 **C#/.NET 的落地差异**：工具链、工程布局、分析器与编译红线、装配形态、结构切分、测试框架与取证工具。
+本包只写 **C#/.NET 的落地差异**：工具链、工程布局、命名工具链与盲区、分析器与编译红线、装配形态、结构切分、测试框架与取证工具。
 语言无关条款一律引用 `core/`，本包不复述。
 
 ## 2. 工具链基线
@@ -70,6 +70,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | 册 | 内容 | 编号段 |
 |---|---|---|
 | `coding.md` | 注释/空吞、后台任务、编译红线、常量与布局、IVT、装配（DI/Options）、结构切分、参数预算、跨仓契约 | `CS-101`–`CS-113` |
+| `naming.md` | `.editorconfig` 命名样式、CA 命名规则、类型/文件、成员/字段、缩写、测试、契约面 | `CS-401`–`CS-406` |
 | `testing.md` | xUnit 形态、超时与取证、套件分层、介质切换、基准、测试特权 | `CS-201`–`CS-206` |
 | `diagnostics.md` | .NET 标准观测栈：`ILogger` / `ActivitySource` / `Meter` / OpenTelemetry、健康检查、零依赖桥接 | `CS-301`–`CS-306` |
 | `diagnostics-ids.md` | 诊断 ID 段位注册表（KLSG / KTSG / COH）与配置键 | 注册表 |
@@ -93,6 +94,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: dotnet`；自建机使用 `toolc
 | DEV-003 并发 | `async void` 限制、结构切分（CS-107） |
 | DEV-004 资源与池 | 释放幂等、私有实现收尾（CS-109） |
 | CODE-007 静态门禁 | 0 警告与 `dotnet format`（CS-103/111） |
+| CODE-004/009 命名 | `.editorconfig` 命名样式与分析器强制、测试与契约面口径（CS-401–406） |
 | TEST-002 超时与取证 | 300 秒硬超时 + dump/栈工具（CS-202） |
 | DIAG 观测 | .NET 标准观测栈（CS-301–306）；零依赖仓按 CS-306 登记桥接 |
 

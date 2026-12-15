@@ -13,7 +13,7 @@
 | C# | `standards/lang/csharp/` | 参考 `repo-template` 仓 |
 | Go | `standards/lang/go/` | 待建 |
 | Python | `standards/lang/python/` | `standards/templates/repo/python/` |
-| TypeScript | `standards/lang/typescript/`（规划态） | 待建 |
+| TypeScript | `standards/lang/typescript/`（命名册已生效） | 待建 |
 
 - 本文件只做「门 + 地图」：不复制标准条文、不写设计说明、不堆判例叙事。
 - 没有的内容写「无」并删除整行，不要留空占位。
@@ -38,7 +38,7 @@
 | 想找什么 | 去哪读 |
 |---|---|
 | 组织核心规范 | `standards/core/`（ARCH / DEV / CODE / TEST / REV / SEC / PERF / DOC / OPS / BR） |
-| 语言落地规范 | `standards/lang/<语言>/`（coding / testing / 语言专项册） |
+| 语言落地规范 | `standards/lang/<语言>/`（coding / naming / testing / 语言专项册） |
 | 门禁模型与节点契约 | `CI-GATE.md` |
 | 本仓域规则 | `docs/rules/`（如启用） |
 | 判例 | `docs/cases/`（索引 README） |
@@ -68,7 +68,7 @@
 | 任务域 | 全文册 | 底线不变式 |
 |---|---|---|
 | 设计/架构 | `core/architecture.md` + 本仓 `docs/rules/design.md` | 设计文档字段齐全；模块边界；依赖单向；单写者状态；容量与降级有账 |
-| 编码 | `core/coding.md` + `lang/<语言>/coding.md` + 本仓 `docs/rules/coding.md` | 注释只写当前契约；无空吞；0 警告；常量登记；生成物禁手改 |
+| 编码 | `core/coding.md` + `lang/<语言>/coding.md` + `lang/<语言>/naming.md` + 本仓 `docs/rules/coding.md` | 命名按语言册（文件/类型/测试/契约面）；公开名改名=契约变更；注释只写当前契约；无空吞；0 警告；常量登记；生成物禁手改 |
 | 实现 | `core/development.md` | 失败可辨；取消是预算；资源租还配对；无未观测异步任务 |
 | 测试 | `core/testing.md` + `lang/<语言>/testing.md` + 本仓 `docs/rules/testing.md` | 分层；Skip 底线；超时先取证；确定性故障格；flake=bug |
 | 审查 | `core/review.md` + 本仓 `docs/rules/review.md` | 证据优先；A–H 多维；三态结论；记录随分支 |

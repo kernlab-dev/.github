@@ -221,6 +221,13 @@
       "status": "ACTIVE"
     },
     {
+      "id": "CODE-009",
+      "level": "MUST",
+      "title": "命名基线与词汇",
+      "volume": "core/coding.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "DEV-001",
       "level": "MUST",
       "title": "失败模型",
@@ -802,6 +809,48 @@
       "status": "ACTIVE"
     },
     {
+      "id": "CS-401",
+      "level": "MUST",
+      "title": "命名工具链",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-402",
+      "level": "MUST",
+      "title": "类型与文件",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-403",
+      "level": "MUST",
+      "title": "成员与字段",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-404",
+      "level": "MUST",
+      "title": "缩写与大小写",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-405",
+      "level": "MUST",
+      "title": "测试命名",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "CS-406",
+      "level": "MUST",
+      "title": "契约面命名",
+      "volume": "lang/csharp/naming.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "CS-201",
       "level": "MUST",
       "title": "测试实例与收尾",
@@ -841,6 +890,62 @@
       "level": "MUST",
       "title": "测试非特权",
       "volume": "lang/csharp/testing.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-401",
+      "level": "MUST",
+      "title": "文件与目录",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-402",
+      "level": "MUST",
+      "title": "类型与接口",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-403",
+      "level": "MUST",
+      "title": "变量与函数",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-404",
+      "level": "MUST",
+      "title": "缩写与大小写",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-405",
+      "level": "MUST",
+      "title": "Vue 组件与模板",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-406",
+      "level": "MUST",
+      "title": "测试命名",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-407",
+      "level": "MUST",
+      "title": "导出与契约面命名",
+      "volume": "lang/typescript/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-408",
+      "level": "MUST",
+      "title": "单位、时间与金额",
+      "volume": "lang/typescript/naming.md",
       "status": "ACTIVE"
     },
     {
@@ -949,6 +1054,62 @@
       "status": "ACTIVE"
     },
     {
+      "id": "PY-401",
+      "level": "MUST",
+      "title": "包与模块",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-402",
+      "level": "MUST",
+      "title": "类与异常",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-403",
+      "level": "MUST",
+      "title": "函数与变量",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-404",
+      "level": "MUST",
+      "title": "常量",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-405",
+      "level": "MUST",
+      "title": "缩写与大小写",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-406",
+      "level": "MUST",
+      "title": "测试命名",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-407",
+      "level": "MUST",
+      "title": "导出与契约面命名",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "PY-408",
+      "level": "MUST",
+      "title": "单位、时间与金额",
+      "volume": "lang/python/naming.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "PY-201",
       "level": "MUST",
       "title": "测试形态",
@@ -1030,6 +1191,76 @@
       "level": "MUST",
       "title": "依赖与生成",
       "volume": "lang/go/coding.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-401",
+      "level": "MUST",
+      "title": "包名",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-402",
+      "level": "MUST",
+      "title": "文件名",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-403",
+      "level": "MUST",
+      "title": "类型与接口",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-404",
+      "level": "MUST",
+      "title": "函数与方法",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-405",
+      "level": "MUST",
+      "title": "变量与接收者",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-406",
+      "level": "MUST",
+      "title": "常量与错误",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-407",
+      "level": "MUST",
+      "title": "缩写与大小写",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-408",
+      "level": "MUST",
+      "title": "测试命名",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-409",
+      "level": "MUST",
+      "title": "契约面命名",
+      "volume": "lang/go/naming.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "GO-410",
+      "level": "MUST",
+      "title": "单位、时间与布尔",
+      "volume": "lang/go/naming.md",
       "status": "ACTIVE"
     },
     {

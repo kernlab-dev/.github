@@ -97,6 +97,7 @@ standards/
 3. 语言包新增：先在 `registry.json` 注册前缀与册，再写落地条款。
 4. 规范自检与门禁：`python standards/tools/standards-check.py`；CI 接入见 `OPS-005`。
 5. 判例不写进规范：新增判例入仓 `docs/cases/` 并回链规则编号。
+6. 存量按新代码生效：新文件与新代码必须合规；存量文件只在本次改动范围内顺手修正，不单独开纯改名 PR。存量仓的机械检查按模块 ratchet，只收紧不放松。
 
 ## 8. 仓域规则边界
 
