@@ -61,7 +61,8 @@ jobs:
             echo "新分支/未知基线——按有文档变更处理"; exit 0
           fi
           git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || { echo "基线不可取——按有文档变更处理"; exit 0; }
-          if git diff --name-only "$BEFORE" "$GITHUB_SHA" \
+          # core.quotePath=false：非 ASCII 文档路径默认被转义加引号，会误判无文档路径。
+          if git -c core.quotePath=false diff --name-only "$BEFORE" "$GITHUB_SHA" \
               | grep -Eq '^(docs-site/|src/.*/docs/|src/.*/COORDINATION\.md$|[^/]*\.md$|toc\.yml$|docs/)'; then
             echo "检测到文档路径——继续文档站发布"
           else
