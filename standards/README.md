@@ -88,7 +88,8 @@ standards/
 │   ├── python/
 │   └── go/
 ├── templates/           仓模板与 AGENTS 模板
-└── tools/               standards-check 自检
+├── ci/                  L3：代码规范 CI 契约、体量基线与豁免
+└── tools/               standards-check / ci-standards 自检与检测
 ```
 
 ## 7. 变更流程

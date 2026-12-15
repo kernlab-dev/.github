@@ -193,6 +193,17 @@
 
 构建序列：`go build ./...` → `go vet ./...` → `go test ./...`。
 
+**standards 阶段（v10 内嵌）**：
+
+| 输入 | 缺省 | 语义 |
+|---|---|---|
+| `standards_mode` | `advisory` | `off` 关闭；`advisory` 只报告；`enforce` 违规即红 |
+| `standards_baseline` | `docs/rules/size-baseline.json` | 体量基线；不存在 = 零基线 |
+| `standards_ref` | `main` | 中央工具仓 checkout ref |
+| `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
+
+执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。Go 命名与体量依赖 runner 预装的 `golangci-lint`，未预装时按上述模式处理。阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。
+
 **卫星 UI 兼容形态（legacy）**：`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
 ### 7.4 `v20-extension`
