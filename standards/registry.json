@@ -1013,6 +1013,62 @@
       "status": "ACTIVE"
     },
     {
+      "id": "TS-301",
+      "level": "MUST",
+      "title": "SFC 形态与块顺序",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-302",
+      "level": "MUST",
+      "title": "script 只做视图胶水",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-303",
+      "level": "MUST",
+      "title": "template 只做展示",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-304",
+      "level": "MUST",
+      "title": "样式隔离与组织",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-305",
+      "level": "MUST",
+      "title": "组件分层与边界",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-306",
+      "level": "MUST",
+      "title": "props、emits 与 model 契约",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-307",
+      "level": "MUST",
+      "title": "状态与副作用",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "TS-308",
+      "level": "MUST",
+      "title": "组件测试与审查",
+      "volume": "lang/typescript/vue.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "PY-101",
       "level": "MUST",
       "title": "类型注解",

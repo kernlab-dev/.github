@@ -13,7 +13,7 @@
 | C# | `standards/lang/csharp/` | 参考 `repo-template` 仓 |
 | Go | `standards/lang/go/` | 待建 |
 | Python | `standards/lang/python/` | `standards/templates/repo/python/` |
-| TypeScript | `standards/lang/typescript/`（命名册已生效） | 待建 |
+| TypeScript | `standards/lang/typescript/`（命名/体量/Vue 已生效） | 待建 |
 
 - 本文件只做「门 + 地图」：不复制标准条文、不写设计说明、不堆判例叙事。
 - 没有的内容写「无」并删除整行，不要留空占位。
@@ -71,6 +71,7 @@
 | 编码 | `core/coding.md` + `lang/<语言>/coding.md` + `lang/<语言>/naming.md` + 本仓 `docs/rules/coding.md` | 命名按语言册（文件/类型/测试/契约面）；公开名改名=契约变更；注释只写当前契约；无空吞；0 警告；常量登记；生成物禁手改 |
 | 实现 | `core/development.md` | 失败可辨；取消是预算；资源租还配对；无未观测异步任务 |
 | 体量/复杂度 | `core/complexity.md` + `lang/<语言>/coding.md` | 函数 50/80 行、复杂度 15、嵌套 4、参数 5；文件与类型按语言册；依赖束内聚、禁上帝容器（CMP-007）；生成物/迁移/快照豁免；存量基线只降不升 |
+| 前端组件 | `lang/typescript/vue.md` | SFC 三块可同文件但职责分离；script 不写业务与取数；template 不做转换；样式 scoped 默认；展示组件不发请求不碰 store；props/emits 类型化 |
 | 测试 | `core/testing.md` + `lang/<语言>/testing.md` + 本仓 `docs/rules/testing.md` | 分层；Skip 底线；超时先取证；确定性故障格；flake=bug |
 | 审查 | `core/review.md` + 本仓 `docs/rules/review.md` | 证据优先；A–H 多维；三态结论；记录随分支 |
 | 安全 | `core/security.md` + 本仓 `docs/rules/security.md` | 威胁模型；fail-closed；无降级；输入先验；密钥不落日志 |

@@ -1,11 +1,11 @@
 # TypeScript / Web 语言包
 
-> **文档类型**：规范（语言包）｜**状态**：部分生效（命名册生效，工具链与运行规则规划中）｜**所有者**：Web 工程 owner｜**适用**：Node、TypeScript、JavaScript、Vue 仓库
-> **关联**：`../../core/`、`coding.md`、`naming.md`、`../../README.md`
+> **文档类型**：规范（语言包）｜**状态**：部分生效（命名、体量、Vue 组件已生效；工具链与其余规则规划中）｜**所有者**：Web 工程 owner｜**适用**：Node、TypeScript、JavaScript、Vue 仓库
+> **关联**：`../../core/`、`coding.md`、`naming.md`、`vue.md`、`../../README.md`
 
 ## 1. 范围
 
-本包覆盖服务端 Node 与前端 Vue/TS 工程：命名、工具链、工程布局、ESLint/Prettier/类型检查、测试框架、Vue 单文件组件约定。
+本包覆盖服务端 Node 与前端 Vue/TS 工程：命名、体量、Vue 单文件组件职责、工具链、工程布局、ESLint/Prettier/类型检查、测试框架。
 通用条款（依赖方向、错误处理、测试分层、审查）引用 `core/`，本包不复述。
 
 ## 2. 工具链目标
@@ -60,21 +60,22 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: node`；自建机使用 `toolcha
 |---|---|---|
 | `coding.md` | 体量与复杂度（文件/SFC、函数、嵌套、参数、依赖） | `TS-101` |
 | `naming.md` | 文件与目录、类型、变量与函数、缩写、Vue 组件、测试、契约面、单位与金额 | `TS-401`–`TS-408` |
+| `vue.md` | SFC 形态、script 胶水层、template 展示、样式隔离、组件分层、props/emits、状态与副作用、组件测试 | `TS-301`–`TS-308` |
 
 ## 7. 待落地
 
-`TS-1xx` 目前只登记体量条款 `TS-101`；其余编码规则与 `TS-2xx`（测试）、`TS-3xx`（Vue/组件）在 `registry.json` 注册后生效。
+`TS-1xx` 目前只登记体量条款 `TS-101`；`TS-2xx`（测试）与其余 `TS-1xx` 编码规则在 `registry.json` 注册后生效。`TS-3xx`（Vue/组件）已生效。
 抽取来源：现有 TS/Vue 仓的 ESLint 配置、组件结构与测试实践。
 
 ## 8. 与核心册的映射（草案）
 
 | 核心条款 | TS/Vue 落地 |
 |---|---|
-| ARCH-002/003 模块边界 | 目录/包边界、`exports` 与路径别名 |
+| ARCH-002/003 模块边界 | 目录/包边界、`exports` 与路径别名；views/components 分层与 import 方向（TS-305） |
 | DEV-001 失败模型 | Promise 拒绝必须被处理；禁止空 catch |
-| DEV-005 API 契约 | 公开导出面最小；类型是契约 |
+| DEV-005 API 契约 | 公开导出面最小；类型是契约；props/emits/model 类型化（TS-306） |
 | CODE-007 静态门禁 | prettier/eslint/tsc 三门 |
 | CODE-004/009 命名 | 文件、类型、Vue 组件与契约面口径（TS-401–TS-408） |
 | CMP-002/003 体量与职责 | 文件/SFC/函数阈值与 ESLint 映射（TS-101） |
-| TEST-001 分层 | 单元 / 组件 / e2e 分目录 |
+| TEST-001 分层 | 单元 / 组件 / e2e 分目录；组件测试按行为断言（TS-308） |
 | DOC-004 使用指南 | 组件文档与示例 |
