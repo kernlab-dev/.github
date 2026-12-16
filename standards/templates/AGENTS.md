@@ -10,8 +10,8 @@
 
 | 语言 | 语言包 | 仓脚手架 |
 |---|---|---|
-| C# | `standards/lang/csharp/` | 参考 `repo-template` 仓 |
-| Go | `standards/lang/go/` | 待建 |
+| C# | `standards/lang/csharp/` | `standards/templates/repo-scaffold/dotnet/` |
+| Go | `standards/lang/go/` | `standards/templates/repo-scaffold/go/` |
 | Python | `standards/lang/python/` | `standards/templates/repo-scaffold/python/` |
 | TypeScript | `standards/lang/typescript/`（命名/体量/Vue 已生效） | 待建 |
 

@@ -1,0 +1,19 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+coverage/
+artifacts/
+
+# Go
+/bin/
+/dist/
+*.test
+coverage.out
