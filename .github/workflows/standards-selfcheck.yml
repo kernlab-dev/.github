@@ -4,10 +4,6 @@ name: standards-selfcheck
 # 调用组织 e30-standards 的 corpus 模式，校验规范册结构、编号登记、禁叙事与链接。
 on:
   pull_request:
-    paths:
-      - 'standards/**'
-      - '.github/workflows/reusable-e30-standards.yml'
-      - '.github/workflows/standards-selfcheck.yml'
   push:
     branches: [main]
     paths:
