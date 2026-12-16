@@ -125,6 +125,22 @@
 | 复用 | 不重复 v10 的 build/test；gate.yml 内不得内联槽位步骤（INV-5） |
 | 模板 | [`standards/templates/ci/slots/`](standards/templates/ci/slots/README.md)（`v20-extension.yml` / `v40-heavy.yml`） |
 
+#### 7.0.1 脚本与 action 边界
+
+`run:` 内超过 15 行、含分支/循环/解析/重试的脚本必须落文件，YAML 只做接线：
+
+| 逻辑位置 | 存放 | 调用 |
+|---|---|---|
+| 中央 reusable / action | `.github/actions/<id>/scripts/` | `bash "$GITHUB_ACTION_PATH/scripts/x.sh"` 或 `python3 .../x.py` |
+| 仓内 gate / v20 / v40 槽位 | 仓内 `.github/scripts/` | `bash .github/scripts/x.sh` |
+| 规范度量 | `standards/tools/` | 直接调用 |
+
+- 语言按扩展名：`.sh` 用 bash，`.py` 用 python3；不强制 shell。
+- 输入只经环境变量；脚本内禁止出现 `${{ }}`，保证本地可复现。
+- `.sh` 必须 `set -euo pipefail`；`.py` 标准库优先；两者都写 `$GITHUB_OUTPUT`、`::error` 与明确退出码。
+- 脚本必须 LF、`bash -n` / `py_compile` 通过；CI 增加脚本自检。
+- 中央脚本不得依赖调用仓路径；reusable 不得为取脚本再 checkout 自身仓（会引入 `Post checkout`）。
+
 ### 7.1 `e10-policy`
 
 | 输入 | 缺省 | 语义 |
