@@ -1,0 +1,80 @@
+name: Gate
+
+# KernLab 单入口（本仓唯一 workflow）。规范：kernlab-dev/.github 的 CI-GATE.md。
+# 派生自 workflow-templates/gate.yml：节点/needs/显示名保持同步，仅 v10 stacks 为 Go 差异。
+# 本仓为 Go 栈：v10 使用 stacks: go（build/vet/gofmt/golangci/test 由组织 reusable/action 执行）。
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ── 入口层（恒跑）──
+  e10-policy:
+    name: e10-policy：来源/Tag/版本强校验
+    uses: kernlab-dev/.github/.github/workflows/reusable-e10-policy.yml@main
+
+  e20-triage:
+    name: e20-triage：分诊（docs_only）
+    uses: kernlab-dev/.github/.github/workflows/reusable-e20-triage.yml@main
+
+  e30-standards:
+    name: e30-standards：规范语料自检
+    needs: [e10-policy]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-e30-standards.yml@main
+
+  # ── 验证层 ──
+  v10-ci:
+    name: v10-ci：完整门禁（Go build/vet/test -race）
+    needs: [e10-policy, e20-triage, e30-standards]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          needs.e30-standards.result == 'success' && github.event_name != 'schedule' &&
+          !startsWith(github.ref, 'refs/tags/') &&
+          !(needs.e20-triage.outputs.docs_only == 'true' &&
+            startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev') }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-v10-ci.yml@main
+    with:
+      stacks: 'go'
+      go_version: '1.27'
+      # 自建机（工具链预装）：runner: linux-h + toolchain_mode: preinstalled
+      # 工程目录非仓根时：go_project_path: 'path/to/project'
+
+  # ── docs 快速通道 ──
+  v30-docs:
+    name: v30-docs：docs 死链质量门
+    needs: [e10-policy, e20-triage]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' && needs.e20-triage.outputs.docs_only == 'true' &&
+          startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev' }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-v30-docs.yml@main
+
+  m10-docs-merge:
+    name: m10-docs-merge：docs 快速通道合并
+    needs: [e10-policy, e20-triage, e30-standards, v30-docs]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          needs.e30-standards.result == 'success' && needs.e20-triage.outputs.docs_only == 'true' &&
+          startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev' && needs.v30-docs.result == 'success' &&
+          github.event.pull_request.draft == false }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-m10-docs-merge.yml@main
+    secrets:
+      DOCS_MERGE_PAT: ${{ secrets.DOCS_MERGE_PAT }}
+
+  # ── 按需启用（见 CI-GATE §5/§7）──
+  # v40-heavy:      长稳/压测/全矩阵（schedule ∨ dispatch ∨ push main）
+  # r10-release:    tag v* 发布（Python 生态需先确定发布目标）
+  # w10-docs-deploy: 文档站（配 product/project_paths）

@@ -41,7 +41,7 @@ scripts/        运维与跑批脚本
 
 ## 4. 配置清单
 
-仓模板应包含并可复制：
+仓模板应包含并可复制（新仓直接复制 [`../../templates/repo-scaffold/dotnet/`](../../templates/repo-scaffold/dotnet/)）：
 
 | 文件 | 作用 |
 |---|---|

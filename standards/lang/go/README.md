@@ -86,3 +86,5 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: go`。
 | C2 | `go.mod` + `gofmt`/`vet` 可执行（可选 golangci 配置） |
 | C3 | CI 执行 format/build/vet/test（`-race`） |
 | C4 | 覆盖率/静态检查/依赖棘轮在位 |
+
+Go 仓脚手架见 [`../../templates/repo-scaffold/go/`](../../templates/repo-scaffold/go/)。
