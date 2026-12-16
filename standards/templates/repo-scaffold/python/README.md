@@ -39,3 +39,7 @@
 - 需要外部依赖的集成测试放 `tests/integration/` 并标 `@pytest.mark.integration`；CI 用 `uv run pytest -m integration` 显式执行。
 - 自建机运行：在 `gate.yml` 的 `v10-ci` 节点加 `runner: linux-h` 与 `toolchain_mode: preinstalled`。
 - 发布（r10）与文档站（w10）节点按需启用，见 CI-GATE。
+
+## License
+
+MIT © 2026 kernlab.dev

@@ -19,3 +19,7 @@ make lint
 - 仓规则入口：[`AGENTS.md`](AGENTS.md)
 - 组织标准：[`standards/lang/go/`](https://github.com/kernlab-dev/.github/tree/main/standards/lang/go)
 - 门禁：[`gate.yml`](.github/workflows/gate.yml)（组织单入口，`stacks: go`）
+
+## License
+
+MIT © 2026 kernlab.dev

@@ -18,3 +18,7 @@ dotnet test KernLab.App.sln -c Release
 - 仓规则入口：[`AGENTS.md`](AGENTS.md)
 - 组织标准：[`standards/lang/csharp/`](https://github.com/kernlab-dev/.github/tree/main/standards/lang/csharp)
 - 门禁：[`gate.yml`](.github/workflows/gate.yml)（组织单入口，`stacks: dotnet`）
+
+## License
+
+MIT © 2026 kernlab.dev
