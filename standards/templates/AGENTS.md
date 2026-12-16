@@ -26,7 +26,7 @@
 4. **依赖变更**：走本栈锁文件（C#：`Directory.Packages.props`；Go：`go.mod/go.sum`；Python：`uv.lock`），禁止裸安装。
 5. **长跑/压测前**：确认无残留进程与旧产物；卡死先取证（栈/转储/线程快照）再终止，禁止先杀后取证。
 6. **提交前**：本地过格式化/lint/类型/测试；PR 描述含变更、验证、影响面与回滚。
-7. **规范改动**：跑 `standards-check`（v50）；新增/修改规则先在 `registry.json` 登记编号。
+7. **规范改动**：跑 `standards-check`（e30）；新增/修改规则先在 `registry.json` 登记编号。
 8. **严禁**：为过 CI 跳过测试、删除断言、放宽阈值；环境标签不得替代根因。
 
 ## 1. 项目速览
@@ -78,7 +78,7 @@
 | 性能 | `core/performance.md` + 本仓 `docs/rules/performance.md` | 基准可复现；多轮分布；阈值登记；三态判定 |
 | 文档 | `core/documentation.md` + 本仓 `docs/rules/documentation.md` | 类型落位；规范无叙事；公开面不链内部 |
 | 分支/发布 | `core/branching.md` + `core/ops.md` + `CI-GATE.md` | 双线分支；tag 归属；gate 单入口；30 分钟上限；凭据只读环境变量 |
-| 规范自检 | `core/ops.md` OPS-005 | 规则编号已登记；规范册结构/禁叙事/链接通过 `standards-check`（v50） |
+| 规范自检 | `core/ops.md` OPS-005 | 规则编号已登记；规范册结构/禁叙事/链接通过 `standards-check`（e30） |
 | 本仓域规则 | `docs/rules/<域>.md` | <本仓专有红线> |
 
 ## 5. 标准成熟度

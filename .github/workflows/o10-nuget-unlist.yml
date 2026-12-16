@@ -4,7 +4,7 @@ name: o10-nuget-unlist
 # 与 r10-release（发布）配套 = 发布↔回滚对（RELEASE.md §9 回滚口径）。全组织单实例（本仓）：
 # KernLab.* 任意包通用，包 ID/版本由 dispatch 输入给定，各产品仓零文件零 secret。
 # 密钥 = 组织级 NUGET_UNLIST_USER（本仓 PUBLIC → Free 计划下组织 secret 原生投递，送达探针实证）。
-# 手动 dispatch：packageId + version + 确认词；凭据 runner 内取用、日志自动打码（家族凭据纪律）。
+# 手动 dispatch：packageId + version + 确认词；凭据 runner 内取用、日志自动打码（组织凭据纪律）。
 
 on:
   workflow_dispatch:
@@ -33,9 +33,11 @@ jobs:
       PACKAGE_VERSION: ${{ github.event.inputs.version }}
     steps:
       - name: 守门（确认词 + GA 包保护名单）
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event.inputs.confirm }}" != "unlist" ]; then
+          if [ "$CONFIRM" != "unlist" ]; then
             echo "::error::确认词非 unlist——放弃操作。"
             exit 1
           fi

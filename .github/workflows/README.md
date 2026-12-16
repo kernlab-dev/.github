@@ -10,12 +10,13 @@
 |---|---|---|
 | `reusable-e10-policy.yml` | e10 | 强校验：来源分支 / Tag / 版本 / CHANGELOG（唯一合法红） |
 | `reusable-e20-triage.yml` | e20 | 分诊：PR diff → `docs_only` 路由信号（恒跑） |
-| `reusable-v10-ci.yml` | v10 | 完整门禁：多栈 build + test（`stacks` / `toolchain_mode`） |
+| `reusable-e30-standards.yml` | e30 | 规范语料自检：corpus（正典仓）/ refs（产品仓规则编号登记）；v10/m10 的前置 |
+| `reusable-v10-ci.yml` | v10 | 完整门禁：多栈 build + 代码规范阶段 + test（`stacks` / `toolchain_mode`） |
 | `reusable-v30-docs.yml` | v30 | docs 质量门：站内链接解析 |
 | `reusable-m10-docs-merge.yml` | m10 | docs 自动合并：竞态复核 + squash + 删分支 |
 | `reusable-r10-release.yml` | r10 | 发布管线：build → pack → publish |
 | `reusable-w10-docs-deploy.yml` | w10 | 文档站：构建 → 聚合 → 上站 |
-| `reusable-v50-standards.yml` | v50 | 规范自检：corpus（正典仓）/ refs（产品仓规则编号登记） |
+| `reusable-v50-standards.yml` | v50 | **DEPRECATED** 兼容 wrapper → `e30`；仅旧 gate 使用 |
 | `o10-nuget-unlist.yml` | o10 | 运维：NuGet 软下架（dispatch-only，组织中央单实例） |
 
 ## 2. 兼容旧名（仍有引用，禁止删除）
@@ -30,6 +31,8 @@
 **已退役**：`reusable-docs-triage.yml` / `reusable-docs-check.yml` / `reusable-docs-merge.yml`——唯一消费方 `ci-gate-lab` 已切标准节点名（e20 / v30 / m10），零引用后删除。
 
 **删除条件**：只统计**移动引用**（`@main`、`@dev` 等分支引用）。钉 SHA 引用不阻塞删除——文件保留在历史提交中，`@<sha>` 仍可解析。剩余 4 个旧名的移动引用全部消失后，按 §4 步骤退役。
+
+旧名均为**单栈 .NET 形态**，不含代码规范阶段；只服务 `main` 旧入口，`dev` 已迁移仓不得新接。
 
 ## 3. 入口迁移状态（按双线分支看）
 
@@ -50,6 +53,8 @@
 
 迁移步骤见 CI-GATE 附录 A；`dev` 迁移完成的仓在发布到 `main` 后删除旧入口文件，并把本表 `main` 列改为「已迁移」。
 
+**标准门迁移**：入口模板已切 `e30-standards`；产品仓 `dev` gate 历史上未接 `v50`，需按组织迁移 PR 补 `e30` 并把 `v10`/`m10` 的 `needs` 指向前置。迁移完成前，产品仓代码规范阶段仍随 v10 执行，但规范语料自检不运行。
+
 ## 4. 旧名退役步骤（统一 `dev→main` 后执行）
 
 1. 全仓扫描 4 个旧名（含 `dev` 与 `main`）：`reusable-ci.yml@`、`reusable-release.yml@`、`reusable-policy-check.yml@`、`reusable-docs-deploy.yml@`。
@@ -59,3 +64,23 @@
 ## 5. 模板
 
 `workflow-templates/gate.yml` 是唯一入口模板（Actions 页实例化）。旧 `ci` / `policy` / `docs-deploy` 三件套模板已退役，不再提供。
+
+## 6. 执行流程（现行标准节点）
+
+| 节点 | 执行序列 |
+|---|---|
+| `e10` | checkout → PR branch policy →（tag）Setup .NET → tag policy |
+| `e20` | checkout → PR 全量 diff 分诊 → `docs_only` |
+| `e30` | checkout → `corpus` / `refs` 自检（v10 与 m10 的前置） |
+| `v10` | checkout → 栈解析/预检/setup → 规范工具 + 契约/体量 → node install/build → 规范门 → test → python sync → format/lint/type → test → go build/vet → gofmt/golangci → test → legacy UI build → Node 规范门 → dotnet build → format → test |
+| `v20` | 仓槽位（仅 `workflow_call`）→ 外部端点 / e2e / 集群；契约 §7.0，模板 `standards/templates/ci/slots/v20-extension.yml` |
+| `v30` | checkout → 改动 md/mdx 的站内相对链接解析 |
+| `v40` | 仓槽位 → AOT / 长稳 / 压测 / 全矩阵（仅 schedule/dispatch/push main）；契约 §7.0，模板 `standards/templates/ci/slots/v40-heavy.yml` |
+| `v50` | **DEPRECATED** 兼容 wrapper → e30 `corpus` / `refs` |
+| `m10` | 竞态复核 → `mergeable` 退避 → squash 合并 + 删临时分支 |
+| `r10` | build job：checkout/setup → build+test（可选）→ pack → upload；publish job：**仅 tag `v*`** → 登录 → push nupkg/snupkg |
+| `w10` | checkout → 运行守卫（step output `run`）→ Setup .NET/DocFX → metadata → build → upload → 触发聚合 |
+| `o10` | 确认词/GA 保护守门 → Setup .NET → unlist → 结果回显 |
+| `standards-selfcheck` | 规范路径变更 → e30 `corpus` |
+
+**多栈覆盖**：`v10` 覆盖 dotnet / node / python / go；`r10` 当前只做 .NET/NuGet，`w10` 当前只做 .NET/DocFX；其它生态的发布/文档站尚未有中央节点，需在 gate 槽位或后续节点扩展，不在本表假装已支持。

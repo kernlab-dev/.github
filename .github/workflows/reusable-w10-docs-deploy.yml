@@ -1,11 +1,11 @@
 name: w10-docs-deploy
 
-# 家族共享文档站发布管线（workflow_call——各仓只留触发桩，逻辑单源收口于此）。
+# 组织共享文档站发布管线（workflow_call——各仓只留触发桩，逻辑单源收口于此）。
 # 链路：Release 构建（取 dll 旁 XML 注释）→ docfx metadata/build → artifact(docs-site)
 # → 触发 kernlab-dev/kernlab-docs 聚合 → Cloudflare Pages → docs.kernlab.dev/<product>/
-# 本管线不跑测试——代码质量门在 CI（reusable-ci）/发布线（reusable-release），
-# 文档质量门 = 构建成功 + 本地子路径校验清单（.github-private DOC-PUBLISH §7/§8）。
-# 调用桩示例：workflow-templates/docs-deploy.yml；站点配置模板：docfx-template/。
+# 本管线不跑测试——代码质量门在 v10-ci / 发布线在 r10-release，
+# 文档质量门 = 构建成功 + 本地子路径校验清单（.github-private/docs/publishing/）。
+# 调用桩：gate.yml 的 w10 节点；站点配置模板：standards/templates/docs-site/dotnet-docfx/。
 
 on:
   workflow_call:
@@ -40,45 +40,46 @@ jobs:
         with:
           fetch-depth: 0
 
-      # ★ 参数守卫（gate 默认继承形态：w10 对未启用文档站的仓恒成功空转）
-      - name: 参数守卫（未配置文档项目则跳过）
+      # ★ 运行守卫：参数未配置 / 无文档路径时把 run 置 false，后续步骤用 if 统一跳过。
+      #   禁止用 step 级 exit 0 当跳过——那只结束当前 step，后续 docfx 仍会跑（r10 实发判例同型）。
+      - name: 运行守卫（未配置文档站或无文档变更则跳过）
+        id: guard
         env:
           PRODUCT: ${{ inputs.product }}
           PROJECT_PATHS: ${{ inputs.project_paths }}
-        run: |
-          if [ -z "$PRODUCT" ] || [ -z "$PROJECT_PATHS" ]; then
-            echo "::notice::product/project_paths 未配置——本仓未启用文档站，跳过"
-            exit 0
-          fi
-
-      # ★ paths 守卫（gate 单入口形态：w10 默认继承挂 push main，本步骤保证
-      #   非文档 push 秒级空转跳过，不烧 docfx；旧 stub 的触发级 paths 与本守卫双保险兼容）
-      - name: paths 守卫（无文档路径显式跳过）
-        env:
           BEFORE: ${{ github.event.before }}
         run: |
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            echo "新分支/未知基线——按有文档变更处理"; exit 0
-          fi
-          git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || { echo "基线不可取——按有文档变更处理"; exit 0; }
-          # core.quotePath=false：非 ASCII 文档路径默认被转义加引号，会误判无文档路径。
-          if git -c core.quotePath=false diff --name-only "$BEFORE" "$GITHUB_SHA" \
+          set -euo pipefail
+          run=false
+          if [ -z "$PRODUCT" ] || [ -z "$PROJECT_PATHS" ]; then
+            echo "::notice::product/project_paths 未配置——本仓未启用文档站，跳过"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "新分支/未知基线——按有文档变更处理"
+            run=true
+          elif ! git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null; then
+            echo "基线不可取——按有文档变更处理"
+            run=true
+          elif git -c core.quotePath=false diff --name-only "$BEFORE" "$GITHUB_SHA" \
               | grep -Eq '^(docs-site/|src/.*/docs/|src/.*/COORDINATION\.md$|[^/]*\.md$|toc\.yml$|docs/)'; then
             echo "检测到文档路径——继续文档站发布"
+            run=true
           else
             echo "::notice::无文档路径——跳过文档站发布"
-            exit 0
           fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
+        if: steps.guard.outputs.run == 'true'
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '${{ inputs.dotnet_version }}'
 
       - name: Install DocFX
+        if: steps.guard.outputs.run == 'true'
         run: dotnet tool install -g docfx
 
       - name: Release build (XML doc metadata)
+        if: steps.guard.outputs.run == 'true'
         # ★ 逐项目构建——docfx metadata 逐 dll 读同名 .xml；遗漏任一项目其 API 参考整层缺失
         run: |
           for proj in ${{ inputs.project_paths }}; do
@@ -86,14 +87,17 @@ jobs:
           done
 
       - name: DocFX metadata (API reference)
+        if: steps.guard.outputs.run == 'true'
         working-directory: docs-site
         run: docfx metadata docfx.json
 
       - name: DocFX build (site)
+        if: steps.guard.outputs.run == 'true'
         working-directory: docs-site
         run: docfx build docfx.json
 
       - name: Upload site artifact
+        if: steps.guard.outputs.run == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: docs-site
@@ -101,6 +105,7 @@ jobs:
           retention-days: 7
 
       - name: Trigger kernlab-docs 聚合部署
+        if: steps.guard.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.DOCS_SYNC_TOKEN }}
         run: |

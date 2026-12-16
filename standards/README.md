@@ -13,7 +13,7 @@
 | **L0 核心** | 语言无关：架构、开发、编码原则、体量复杂度、测试、审查、安全、性能、文档、运维、分支 | `standards/core/` | `ARCH-003` 依赖单向 |
 | **L1 语言包** | 落地差异：工具链、工程布局、静态规则、惯用法、反模式、测试框架、CI 命令 | `standards/lang/<lang>/` | `CS-105` 层间 IVT 禁令 |
 | **L2 仓域** | 本仓架构红线、领域不变量、本仓判例 | 各仓 `AGENTS.md` + `docs/rules/` | Tier 五环、KV、raft |
-| **L3 门禁** | 可执行检查：门禁工作流、格式化/lint/类型检查、规范自检 | `.github/workflows/`、`standards/tools/` | `v10-ci`、`v50-standards` |
+| **L3 门禁** | 可执行检查：门禁工作流、格式化/lint/类型检查、规范自检 | `.github/workflows/`、`standards/tools/` | `v10-ci`、`e30-standards` |
 
 **铁律**：语言包不得复述核心条款，只写落地差异；仓域规则不得上收核心。
 
@@ -87,7 +87,7 @@ standards/
 │   ├── typescript/
 │   ├── python/
 │   └── go/
-├── templates/           仓模板与 AGENTS 模板
+├── templates/           仓模板、AGENTS 模板、CI 槽位模板（`ci/slots/`）
 ├── ci/                  L3：代码规范 CI 契约、体量基线与豁免
 └── tools/               standards-check / ci-standards 自检与检测
 ```

@@ -1,0 +1,50 @@
+name: v20-extension
+
+# 仓槽位模板：复制到 .github/workflows/v20-extension.yml 后按仓替换 TODO。
+# 契约：CI-GATE.md §7.0；只允许 workflow_call，不得自带 push/pull_request 触发。
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: '执行载体（自建池标签）'
+        type: string
+        default: 'linux-h'
+      base_url:
+        description: '被测环境入口'
+        type: string
+        default: ''
+    secrets:
+      EXT_TOKEN:
+        description: '扩展环境令牌；未使用则删除本声明'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 输入校验
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          set -e
+          [ -n "$BASE_URL" ] || { echo "::error::base_url 未配置"; exit 1; }
+
+      - name: 扩展验证
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          EXT_TOKEN: ${{ secrets.EXT_TOKEN }}
+        run: |
+          set -e
+          echo "TODO: 替换为仓内 e2e / 外部端点 / 集群验证"
+          echo "target=$BASE_URL"
+
+      - name: 收尾（失败也执行）
+        if: always()
+        run: |
+          echo "TODO: 释放外部资源 / 停测试栈"
