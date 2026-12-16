@@ -73,9 +73,11 @@
 | `e20` | checkout → PR 全量 diff 分诊 → `docs_only` |
 | `e30` | checkout → `corpus` / `refs` 自检（v10 与 m10 的前置） |
 | `v10` | checkout → 栈解析/预检/setup → 规范工具 + 契约/体量 → node install/build → 规范门 → test → python sync → format/lint/type → test → go build/vet → gofmt/golangci → test → legacy UI build → Node 规范门 → dotnet build → format → test |
+| `v20` | 仓槽位（仅 `workflow_call`）→ 外部端点 / e2e / 集群；契约 §7.0，模板 `standards/templates/ci/slots/v20-extension.yml` |
 | `v30` | checkout → 改动 md/mdx 的站内相对链接解析 |
-| `m10` | 竞态复核 → `mergeable` 退避 → squash 合并 + 删临时分支 |
+| `v40` | 仓槽位 → AOT / 长稳 / 压测 / 全矩阵（仅 schedule/dispatch/push main）；契约 §7.0，模板 `standards/templates/ci/slots/v40-heavy.yml` |
 | `v50` | **DEPRECATED** 兼容 wrapper → e30 `corpus` / `refs` |
+| `m10` | 竞态复核 → `mergeable` 退避 → squash 合并 + 删临时分支 |
 | `r10` | build job：checkout/setup → build+test（可选）→ pack → upload；publish job：**仅 tag `v*`** → 登录 → push nupkg/snupkg |
 | `w10` | checkout → 运行守卫（step output `run`）→ Setup .NET/DocFX → metadata → build → upload → 触发聚合 |
 | `o10` | 确认词/GA 保护守门 → Setup .NET → unlist → 结果回显 |

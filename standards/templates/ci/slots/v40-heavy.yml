@@ -1,0 +1,41 @@
+name: v40-heavy
+
+# 仓槽位模板：复制到 .github/workflows/v40-heavy.yml 后按仓替换 TODO。
+# 契约：CI-GATE.md §7.0；只允许 workflow_call；只由 schedule / dispatch / push main 激活，禁止 PR。
+on:
+  workflow_call:
+    inputs:
+      suite:
+        description: 'all | aot | soak | matrix'
+        type: string
+        default: 'all'
+      runner:
+        description: '重型执行载体'
+        type: string
+        default: 'linux-l'
+
+permissions:
+  contents: read
+
+jobs:
+  v40-aot:
+    if: inputs.suite == 'all' || inputs.suite == 'aot'
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: AOT / 全矩阵
+        run: |
+          set -e
+          echo "TODO: 替换为仓内 AOT / 全矩阵验证"
+
+  v40-soak:
+    if: inputs.suite == 'all' || inputs.suite == 'soak'
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: 长稳 / 压测
+        run: |
+          set -e
+          echo "TODO: 替换为仓内长稳 / 压测"

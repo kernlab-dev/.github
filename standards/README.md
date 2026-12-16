@@ -87,7 +87,7 @@ standards/
 │   ├── typescript/
 │   ├── python/
 │   └── go/
-├── templates/           仓模板与 AGENTS 模板
+├── templates/           仓模板、AGENTS 模板、CI 槽位模板（`ci/slots/`）
 ├── ci/                  L3：代码规范 CI 契约、体量基线与豁免
 └── tools/               standards-check / ci-standards 自检与检测
 ```

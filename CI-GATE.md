@@ -108,6 +108,24 @@
 
 ## 7. 节点契约
 
+### 7.0 槽位通用契约（v20 / v40）
+
+`v20-extension` 与 `v40-heavy` 没有中央 reusable，由仓提供槽位文件。门禁的唯一入口仍是 `gate.yml`：gate 的 job 只做 `uses: ./.github/workflows/<节点码>.yml`，槽位内部才放仓专属步骤。
+
+| 项 | 规定 |
+|---|---|
+| 文件 | `.github/workflows/<节点码>.yml`；工作流名 `name: <节点码>` |
+| 触发 | 仅 `on: workflow_call`；禁止自带 `push` / `pull_request` / `schedule` |
+| 权限 | 顶层 `permissions: contents: read`；提升只限需要它的 job |
+| 超时 | `v20` 单 job ≤30 分钟；`v40` 显式 timeout（建议 60 分钟），只在 `schedule` / `dispatch` / `push main` 激活 |
+| job 命名 | 单 job 槽位用 `run`；多 job 用 `<节点码>-<purpose>`（kebab，如 `v40-aot`） |
+| 输入 | `workflow_call.inputs`，snake_case（`base_url` / `suite` / `runner`） |
+| secrets | 逐个在 `workflow_call.secrets` 声明，UPPER_SNAKE；禁止 `secrets: inherit` |
+| 产物 | artifact 名 `<节点码>-<purpose>-<run_id>` |
+| 收尾 | 外部资源/容器/临时目录的释放步骤必须 `if: always()` |
+| 复用 | 不重复 v10 的 build/test；gate.yml 内不得内联槽位步骤（INV-5） |
+| 模板 | [`standards/templates/ci/slots/`](standards/templates/ci/slots/README.md)（`v20-extension.yml` / `v40-heavy.yml`） |
+
 ### 7.1 `e10-policy`
 
 | 输入 | 缺省 | 语义 |
@@ -245,7 +263,8 @@ dotnet:  build → dotnet format → test
 
 ### 7.5 `v20-extension`
 
-仓槽位形态。约束：`needs` 显式求值（INV-4）、`timeout-minutes ≤ 30`（INV-8）、自建机步骤遵守 INV-9、不得复用 r10/w10 的 secrets。
+仓槽位形态，契约见 §7.0；模板 [`standards/templates/ci/slots/v20-extension.yml`](standards/templates/ci/slots/v20-extension.yml)。
+只放 v10 之后的扩展验证（外部端点 / e2e / 集群），`needs` 显式求值（INV-4）、单 job ≤30 分钟（INV-8）、自建机遵守 INV-9、不得复用 r10/w10 的 secrets。
 
 ### 7.6 `v30-docs`
 
@@ -257,7 +276,8 @@ dotnet:  build → dotnet format → test
 
 ### 7.8 `v40-heavy`
 
-只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
+仓槽位形态，契约见 §7.0；模板 [`standards/templates/ci/slots/v40-heavy.yml`](standards/templates/ci/slots/v40-heavy.yml)。
+只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、压测、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
 
 ### 7.9 `v50-standards`（DEPRECATED）
 
