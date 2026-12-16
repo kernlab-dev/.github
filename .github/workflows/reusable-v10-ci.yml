@@ -1,7 +1,7 @@
 name: v10-ci
 
 # 组织共享 CI 管线（workflow_call——各仓只留调用桩，逻辑单源收口于此）。
-# 规范：CI-GATE.md §7.3（栈选择、执行顺序、执行载体、工具链模式）。
+# 规范：CI-GATE.md §7.4（栈选择、执行顺序、执行载体、工具链模式）。
 #
 # Runner 双形态：
 #   ① 托管机：toolchain_mode=setup（缺省）——setup-* 动作下载工具链；

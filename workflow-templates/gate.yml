@@ -33,12 +33,23 @@ jobs:
     name: 分诊（路由信号）
     uses: kernlab-dev/.github/.github/workflows/reusable-e20-triage.yml@main
 
+  e30-standards:
+    name: 规范语料自检
+    needs: [e10-policy]
+    if: >-
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
+    uses: kernlab-dev/.github/.github/workflows/reusable-e30-standards.yml@main
+    # 仓内有 standards/ → corpus；有 docs/rules/ → refs；两者皆无 → notice 跳过。
+    # 契约见 CI-GATE §7.3；v10 与 m10 均以本节点为前置。
+
   # ── 验证层 ──
   v10-ci:
     name: 完整门禁（build+全量测试）
-    needs: [e10-policy, e20-triage]
+    needs: [e10-policy, e20-triage, e30-standards]
     if: >-
-      ${{ !cancelled() && needs.e10-policy.result == 'success' && github.event_name != 'schedule' &&
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          needs.e30-standards.result == 'success' && github.event_name != 'schedule' &&
           !startsWith(github.ref, 'refs/tags/') &&
           !(needs.e20-triage.outputs.docs_only == 'true' &&
             startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev') }}
@@ -55,17 +66,7 @@ jobs:
     #   toolchain_mode: preinstalled
     # 代码规范阶段：缺省 advisory（无需配置即可运行）；切阻断加 standards_mode: 'enforce'，
     # 契约、阈值与基线格式见 standards/ci/README.md。
-    # 全量参数见 CI-GATE §7.3。
-
-  v50-standards:
-    name: 规范自检
-    needs: [e10-policy, e20-triage]
-    if: >-
-      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
-          github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
-    uses: kernlab-dev/.github/.github/workflows/reusable-v50-standards.yml@main
-    # 仓内有 standards/ → corpus；有 docs/rules/ → refs；两者皆无 → notice 跳过。
-    # 契约见 CI-GATE §7.8。
+    # 全量参数见 CI-GATE §7.4。
 
   # ── docs 快速通道（配 DOCS_MERGE_PAT 仓 secret 后自动合并生效）──
   v30-docs:
@@ -78,9 +79,10 @@ jobs:
 
   m10-docs-merge:
     name: docs 自动合并（squash+删分支）
-    needs: [e10-policy, e20-triage, v30-docs]
+    needs: [e10-policy, e20-triage, e30-standards, v30-docs]
     if: >-
-      ${{ !cancelled() && needs.e10-policy.result == 'success' && needs.e20-triage.outputs.docs_only == 'true' &&
+      ${{ !cancelled() && needs.e10-policy.result == 'success' &&
+          needs.e30-standards.result == 'success' && needs.e20-triage.outputs.docs_only == 'true' &&
           startsWith(github.head_ref, 'docs/') && github.base_ref == 'dev' && needs.v30-docs.result == 'success' &&
           github.event.pull_request.draft == false }}
     uses: kernlab-dev/.github/.github/workflows/reusable-m10-docs-merge.yml@main

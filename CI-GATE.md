@@ -13,7 +13,7 @@
 | 阶段 | 检查对象 | 载体 | 节点 |
 |---|---|---|---|
 | **代码规范阶段** | 源码格式、命名、体量、配置契约 | v10 内嵌步骤 | `v10-ci` |
-| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `v50-standards` |
+| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `e30-standards`（旧 `v50-standards` 为兼容 wrapper） |
 
 资源容量、runner 机群、自愈与监控见私有仓 `ops/ci/`；事故与判例见 `cases/ci-gate.md`，本文件不复述。
 
@@ -55,7 +55,7 @@
 | 触发 | `push: branches [main], tags ['v*']`；`pull_request: branches [main, dev]`；`schedule`（仓按需）；`workflow_dispatch` |
 | 并发组 | `gate-${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: true` |
 | 权限 | `contents: read`、`id-token: write` |
-| 节点 | `e10-policy`、`e20-triage` 恒在；`v10-ci`、`v30-docs`、`m10-docs-merge`、`v50-standards` 为缺省接线；`v20-extension`、`v40-heavy` 按需启用；`r10-release`、`w10-docs-deploy` 自带触发自守卫 |
+| 节点 | `e10-policy`、`e20-triage` 恒在；`e30-standards`、`v10-ci`、`v30-docs`、`m10-docs-merge` 为缺省接线；`v20-extension`、`v40-heavy` 按需启用；`r10-release`、`w10-docs-deploy` 自带触发自守卫 |
 | 模板 | `workflow-templates/gate.yml`（新建仓从 Actions 页实例化） |
 
 ## 5. 节点注册表
@@ -64,11 +64,12 @@
 |---|---|---|---|
 | `e10-policy` | 来源分支 / Tag / 版本 / CHANGELOG 强校验 | `ubuntu-latest` | `reusable-e10-policy.yml` |
 | `e20-triage` | 分诊，产出路由信号 `docs_only` | `ubuntu-latest` | `reusable-e20-triage.yml` |
+| `e30-standards` | 规范语料自检（编号登记 / 册结构 / 禁叙事 / 链接） | `ubuntu-latest` | `reusable-e30-standards.yml` |
 | `v10-ci` | 完整门禁（多栈 build + test + 代码规范阶段） | `runner` / `runners_matrix`（缺省 `ubuntu-latest`） | `reusable-v10-ci.yml` |
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
-| `v50-standards` | 规范语料自检（编号登记 / 册结构 / 禁叙事 / 链接） | `ubuntu-latest` | `reusable-v50-standards.yml` |
+| `v50-standards` | 兼容 wrapper → `e30-standards`；DEPRECATED，不再新接 | `ubuntu-latest` | `reusable-v50-standards.yml` |
 | `m10-docs-merge` | 快速通道 squash 合并 + 删临时分支 | `ubuntu-latest` | `reusable-m10-docs-merge.yml` |
 | `r10-release` | 发布管线（build → pack → publish） | `ubuntu-latest` | `reusable-r10-release.yml` |
 | `w10-docs-deploy` | 文档站构建 → 聚合 → 上站 | `ubuntu-latest` | `reusable-w10-docs-deploy.yml` |
@@ -80,12 +81,12 @@
 |---|---|---|
 | `e10-policy` | 无（恒跑） | `ubuntu-latest` |
 | `e20-triage` | 无（恒跑；非 PR 上下文返回 `docs_only=false`） | `ubuntu-latest` |
-| `v10-ci` | `e10` 绿 ∧ `¬schedule` ∧ `¬tag` ∧ `¬快速通道` | `linux-h` / 矩阵 |
+| `v10-ci` | `e10` 绿 ∧ `e30` 绿 ∧ `¬schedule` ∧ `¬tag` ∧ `¬快速通道` | `linux-h` / 矩阵 |
 | `v20-extension` | `e10` 绿 ∧ `v10` 绿 ∧ `pull_request` | 按仓 |
 | `v30-docs` | `e10` 绿 ∧ `docs_only=true` ∧ `docs/* → dev` | `ubuntu-latest` |
 | `v40-heavy` | `e10` 绿 ∧（`schedule` ∨ `dispatch` ∨ `push main`） | `linux-l` / `linux-h` |
-| `v50-standards` | `e10` 绿 ∧ `¬schedule` ∧ `¬tag` | `ubuntu-latest` |
-| `m10-docs-merge` | `v30` 绿 ∧ 快速通道 ∧ 非 draft | `ubuntu-latest` |
+| `e30-standards` | `e10` 绿 ∧ `¬schedule` ∧ `¬tag` | `ubuntu-latest` |
+| `m10-docs-merge` | `e30` 绿 ∧ `v30` 绿 ∧ 快速通道 ∧ 非 draft | `ubuntu-latest` |
 | `r10-release` | `push` ∧ tag `v*` | `ubuntu-latest` |
 | `w10-docs-deploy` | `push main`（内部再判参数与文档路径） | `ubuntu-latest` |
 
@@ -94,14 +95,14 @@
 
 | 场景 | 激活节点 |
 |---|---|
-| `docs/*` 纯文档 PR → dev | e10, e20, v30, m10, v50（v50 无规范语料时 notice 跳过） |
-| `feat/*` / `fix/*` 代码 PR → dev | e10, e20, v10, v20*, v50 |
+| `docs/*` 纯文档 PR → dev | e10, e20, e30, v30, m10（e30 无规范语料时 notice 跳过） |
+| `feat/*` / `fix/*` 代码 PR → dev | e10, e20, e30, v10, v20* |
 | `docs/*` 夹代码 PR → dev | 同上（triage 判 false） |
 | 非法来源 PR（如 `feat/* → main`） | e10 红，全链短路（秒级） |
-| `push main` | e10, e20, v10, v40*, v50, w10（内部守卫） |
+| `push main` | e10, e20, e30, v10, v40*, w10（内部守卫） |
 | tag `v*` push | e10（tag policy）, r10 |
 | `schedule` | e10, e20, v40* |
-| `workflow_dispatch` | e10, e20, v10, v40*, v50（v20/v30/m10/r10/w10 因事件或业务条件不激活） |
+| `workflow_dispatch` | e10, e20, e30, v10, v40*（v20/v30/m10/r10/w10 因事件或业务条件不激活） |
 
 `*` = 仓按需启用的节点。**代码规范阶段不是独立节点**：它随 v10 执行；完全自写的 v10 槽位不继承，需迁回中央 v10 或在槽位内单独接入。
 
@@ -136,11 +137,23 @@
 
 组织缺省 docs 口径：`\.md$` `\.mdx$` `^docs/` `^docs-site/` `toc.yml|yaml` `COORDINATION.md` `README.*` `*.puml` `*.mermaid` `*.drawio` `repowiki/` `.qoderignore` `.gitignore`。
 
-### 7.3 `v10-ci`
+### 7.3 `e30-standards`
+
+| 输入 | 缺省 | 语义 |
+|---|---|---|
+| `mode` | `auto` | `corpus`（仓内有 `standards/`）/ `refs`（仓内有 `docs/rules/`）/ `auto` 自动判定 |
+
+- `corpus`：执行 `standards/tools/standards-check.py`——元数据块、规则索引与正文一致、编号唯一且已登记、禁日期与叙事、相对链接可达。
+- `refs`：拉取组织 `standards/registry.json`，校验仓内 `docs/rules/**` 出现的规则编号全部已登记；未登记即红。
+- 无规范语料（既无 `standards/` 也无 `docs/rules/`）→ notice 跳过，不假绿。
+- 入口层：`e10` 策略通过后执行；`v10` 与 `m10` 均以本节点为前置（`needs`），规范不合法时不进入代码构建/自动合并。
+- 规则正典仓 `kernlab-dev/.github` 无产品入口，使用独立自检工作流 `standards-selfcheck.yml` 调本节点；该仓不受 INV-1 单入口约束。
+
+### 7.4 `v10-ci`
 
 单 job，`timeout-minutes: 30`，`runs-on` 取自 `runners_matrix`（JSON 数组）或单腿 `runner`。
 
-#### 7.3.1 栈选择与执行顺序
+#### 7.4.1 栈选择与执行顺序
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -160,7 +173,7 @@ legacy:  npm ci → build → format/lint/type
 dotnet:  build → dotnet format → test
 ```
 
-#### 7.3.2 dotnet 栈
+#### 7.4.2 dotnet 栈
 
 | 输入 | 缺省 |
 |---|---|
@@ -174,7 +187,7 @@ dotnet:  build → dotnet format → test
 | `use_setup_dotnet` | `true`（`preinstalled` 模式下无效） |
 | `install_aot_toolchain` | `false`（`setup` 模式 apt 安装；`preinstalled` 模式只断言 clang/zlib） |
 
-#### 7.3.3 node 栈
+#### 7.4.3 node 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -185,7 +198,7 @@ dotnet:  build → dotnet format → test
 
 包管理器按锁文件自动选择：`pnpm-lock.yaml` → pnpm、`yarn.lock` → yarn、`package-lock.json` → `npm ci`、无锁 → `npm install`。
 
-#### 7.3.4 python 栈
+#### 7.4.4 python 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -199,7 +212,7 @@ dotnet:  build → dotnet format → test
 
 执行顺序：`uv sync → format → lint → type → test`。存在 `uv.lock` → `uv sync --frozen`；否则 `uv sync`。
 
-#### 7.3.5 go 栈
+#### 7.4.5 go 栈
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -209,7 +222,7 @@ dotnet:  build → dotnet format → test
 
 构建序列：`go build ./...` → `go vet ./...` → `go test ./...`。
 
-#### 7.3.6 代码规范阶段
+#### 7.4.6 代码规范阶段
 
 | 输入 | 缺省 | 语义 |
 |---|---|---|
@@ -226,50 +239,43 @@ dotnet:  build → dotnet format → test
 - 覆盖范围只限通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
 - 本阶段按 Linux runner 设计；Windows 腿需仓槽位自行接入。
 
-#### 7.3.7 卫星 UI 兼容形态（legacy）
+#### 7.4.7 卫星 UI 兼容形态（legacy）
 
 `ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
-### 7.4 `v20-extension`
+### 7.5 `v20-extension`
 
 仓槽位形态。约束：`needs` 显式求值（INV-4）、`timeout-minutes ≤ 30`（INV-8）、自建机步骤遵守 INV-9、不得复用 r10/w10 的 secrets。
 
-### 7.5 `v30-docs`
+### 7.6 `v30-docs`
 
 解析 diff 中 `.md` / `.mdx` 的站内相对链接，死链 → 红（`timeout-minutes: 5`）。
 
-### 7.6 `m10-docs-merge`
+### 7.7 `m10-docs-merge`
 
 合并前复核 head 是否推进（推进 = 判定作废，由新 run 接手）与 `mergeable`；`DOCS_MERGE_PAT` 未配置时**显式跳过并告警**（不假绿）。
 
-### 7.7 `v40-heavy`
+### 7.8 `v40-heavy`
 
 只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
 
-### 7.8 `v50-standards`
+### 7.9 `v50-standards`（DEPRECATED）
 
-| 输入 | 缺省 | 语义 |
-|---|---|---|
-| `mode` | `auto` | `corpus`（仓内有 `standards/`）/ `refs`（仓内有 `docs/rules/`）/ `auto` 自动判定 |
+兼容 wrapper，转调 `e30-standards`。仅保留给未迁移的旧 gate；新接线一律用 `e30-standards`。
+退役条件：全部仓的 `dev` / `main` gate 不再出现 `reusable-v50-standards.yml` 移动引用；钉 SHA 引用不阻塞删除。
 
-- `corpus`：执行 `standards/tools/standards-check.py`——元数据块、规则索引与正文一致、编号唯一且已登记、禁日期与叙事、相对链接可达。
-- `refs`：拉取组织 `standards/registry.json`，校验仓内 `docs/rules/**` 出现的规则编号全部已登记；未登记即红。
-- 无规范语料（既无 `standards/` 也无 `docs/rules/`）→ notice 跳过，不假绿。
-- 规则正典仓 `kernlab-dev/.github` 无产品入口，使用独立自检工作流 `standards-selfcheck.yml` 调本节点；该仓不受 INV-1 单入口约束。
-- 本节点只查**规范文档/编号**，不查代码；代码规范见 §7.3.6。
-
-### 7.9 `r10-release`
+### 7.10 `r10-release`
 
 内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
 关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
 publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格式与前缀由 e10 校验），不只依赖 gate 条件；OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 
-### 7.10 `w10-docs-deploy`
+### 7.11 `w10-docs-deploy`
 
 运行守卫以 step output `run` 控制后续步骤：`product`/`project_paths` 未配置 → 恒成功空转；`push main` 无文档路径 → 空转。禁止用 step 级 `exit 0` 当跳过——那只结束当前 step，后续 DocFX 仍会执行。
 有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
 
-### 7.11 `o10-nuget-unlist`
+### 7.12 `o10-nuget-unlist`
 
 运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 `ops/RELEASE.md`。
 
@@ -317,7 +323,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 7. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
 8. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
 9. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
-10. 启用 `v50-standards`（建议缺省开启）；规则正典仓用 `standards-selfcheck.yml` 自检。
+10. 启用 `e30-standards`（缺省接线，`v10` 与 `m10` 以其为前置）；规则正典仓用 `standards-selfcheck.yml` 自检。旧 `v50-standards` 仅作兼容 wrapper。
 
 ## 附录 B 判例索引
 
