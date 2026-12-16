@@ -79,6 +79,7 @@ runs:
         PROJECT_DIR: ${{ inputs.project-dir }}
         NODE_BUILD: ${{ inputs.build-command }}
         NODE_TEST: ${{ inputs.test-command }}
+        PY_TEST: ${{ inputs.test-command }}
         PY_FORMAT: ${{ inputs.format-command }}
         PY_LINT: ${{ inputs.lint-command }}
         PY_TYPE: ${{ inputs.type-command }}
