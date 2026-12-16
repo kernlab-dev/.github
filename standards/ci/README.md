@@ -22,7 +22,7 @@
 |---|---|
 | 已接 `gate.yml`，v10 指向中央 `reusable-v10-ci.yml@main` | **无需改 CI**；下一轮代码 PR 自动执行 standards 阶段（缺省 `advisory`） |
 | 本地 v10 槽位，内部转调中央 reusable | 继承；按槽位传入的 `stacks` / 路径执行，无需改 CI |
-| 本地 v10 槽位完全自写（不经中央 reusable） | 不继承；在槽位 build 后直接 `uses: kernlab-dev/.github/.github/actions/{standards-contract,node-standards,go-standards,dotnet-standards}@main` |
+| 本地 v10 槽位完全自写（不经中央 reusable） | 不继承；在槽位 build 后直接 `uses: kernlab-dev/.github/.github/actions/{standards-contract,node-standards,python-standards,go-standards,dotnet-standards}@main` |
 | 仍用旧 reusable（`reusable-ci` 等 main 线） | 不继承；等 `dev → main` 统一后迁移 |
 | 要阻断违规 | 在 v10 的 `with:` 加 `standards_mode: 'enforce'`；可同时指定 `standards_baseline` |
 | 纯文档 PR（`docs/* → dev`） | v10 不激活，standards 阶段不执行（快车道） |
@@ -40,7 +40,7 @@
 1. **所有栈之前**：运行 `standards-contract` composite action → 契约校验 + 体量度量（action 包内调用脚本，无二次 checkout）。
 2. **每栈内部**：安装/还原 → 构建 → 规范门 → 测试；跨栈顺序仍为 `node → python → go → dotnet`。
    - Node：install → build → `prettier` / `eslint` / `tsc` → test（Vue/React 前端同样走 Node 栈）
-   - Python：`uv sync` → format → lint → type → test
+   - Python：同步依赖 → `python-standards`（format/lint/type）→ test
    - Go：build → vet → `gofmt` / `golangci-lint` → test
    - .NET：build → `dotnet format --verify-no-changes` → test
 3. `enforce` 下规范门失败会阻断该栈测试；`advisory` 只报告并继续执行测试。

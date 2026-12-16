@@ -71,7 +71,7 @@
 | `e10` | checkout → PR branch policy →（tag）Setup .NET → tag policy |
 | `e20` | checkout → PR 全量 diff 分诊 → `docs_only` |
 | `e30` | checkout → `corpus` / `refs` 自检（v10 与 m10 的前置） |
-| `v10` | checkout → 栈解析/预检/setup → `standards-contract` action（契约/体量，无二次 checkout）→ node install/build → 规范检查 → test → python sync → format/lint/type → test → go build/vet → gofmt/golangci → test → dotnet build → format → test（前端按 Node 栈，不设 UI 特例） |
+| `v10` | checkout → 栈解析/预检/setup → `standards-contract` action（契约/体量，无二次 checkout）→ node install/build → 规范检查 → test → python sync → python-standards → test → go build/vet → gofmt/golangci → test → dotnet build → format → test（前端按 Node 栈，不设 UI 特例） |
 | `v20` | 仓槽位（仅 `workflow_call`）→ 外部端点 / e2e / 集群；契约 §7.0，模板 `standards/templates/ci/slots/v20-extension.yml` |
 | `v30` | checkout → 改动 md/mdx 的站内相对链接解析 |
 | `v40` | 仓槽位 → AOT / 长稳 / 压测 / 全矩阵（仅 schedule/dispatch/push main）；契约 §7.0，模板 `standards/templates/ci/slots/v40-heavy.yml` |

@@ -252,11 +252,18 @@ jobs:
           project-dir: ${{ inputs.node_project_path }}
           test-command: ${{ inputs.node_test_command }}
 
-      - name: Python 同步与规范检查
+      - name: Python 同步依赖
         if: steps.stacks.outputs.python == 'true'
-        uses: kernlab-dev/.github/.github/actions/v10-step@main
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/python-standards-action
         with:
-          step: python-static
+          step: python-sync
+          project-dir: ${{ inputs.python_project_path }}
+
+      - name: Python 规范检查（format/lint/type）
+        if: inputs.standards_mode != 'off' && steps.stacks.outputs.python == 'true'
+        uses: kernlab-dev/.github/.github/actions/python-standards@feat/python-standards-action
+        with:
+          mode: ${{ inputs.standards_mode }}
           project-dir: ${{ inputs.python_project_path }}
           format-command: ${{ inputs.python_format_command }}
           lint-command: ${{ inputs.python_lint_command }}
