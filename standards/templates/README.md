@@ -4,16 +4,16 @@
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 仓规则入口模板（门 + 地图）：执行铁律、规则源地图、目录契约、硬门槛表（含分支与规范自检）、成熟度、判例纪律 |
 | [`ci/slots/`](ci/slots/) | v20-extension / v40-heavy 仓槽位模板：仅 workflow_call、命名/超时/secrets/收尾契约 |
-| [`repo/python/`](repo/python/) | Python 仓脚手架：pyproject（uv/ruff/mypy/pytest）、`src` 布局、gate.yml、AGENTS.md、冒烟测试 |
+| [`repo-scaffold/python/`](repo-scaffold/python/) | Python 仓脚手架：pyproject（uv/ruff/mypy/pytest）、`src` 布局、gate.yml、AGENTS.md、冒烟测试 |
 | [`docs-site/dotnet-docfx/`](docs-site/dotnet-docfx/) | .NET/docfx 文档站模板：样式/导航/构建/发布 + 接入步骤与反模式（仅 .NET 产品仓） |
 
 语言包与模板的对应关系：
 
-| 语言 | 语言包 | 仓模板 |
+| 语言 | 语言包 | 仓脚手架 |
 |---|---|---|
 | C# | [`../lang/csharp/`](../lang/csharp/) | 待建（现有 `repo-template` 仓为 C# 实例） |
 | Go | [`../lang/go/`](../lang/go/) | 待建 |
-| Python | [`../lang/python/`](../lang/python/) | [`repo/python/`](repo/python/) |
+| Python | [`../lang/python/`](../lang/python/) | [`repo-scaffold/python/`](repo-scaffold/python/) |
 | TypeScript | [`../lang/typescript/`](../lang/typescript/) | 待建 |
 
 新建模板时必须同时给出门禁命令与 `AGENTS.md` 硬门槛表；模板不得引入组织标准之外的工具链。

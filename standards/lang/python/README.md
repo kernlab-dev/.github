@@ -50,7 +50,7 @@ docs/               内部文档
 | 构建 | `uv build` |
 
 CI 走组织 `reusable-v10-ci.yml` 的 `stacks: python`。
-Python 仓模板见 [`../../templates/repo/python/`](../../templates/repo/python/)。
+Python 仓脚手架见 [`../../templates/repo-scaffold/python/`](../../templates/repo-scaffold/python/)。
 
 ## 5. 册索引
 
