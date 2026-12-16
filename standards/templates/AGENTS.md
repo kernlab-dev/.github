@@ -13,7 +13,7 @@
 | C# | `standards/lang/csharp/` | `standards/templates/repo-scaffold/dotnet/` |
 | Go | `standards/lang/go/` | `standards/templates/repo-scaffold/go/` |
 | Python | `standards/lang/python/` | `standards/templates/repo-scaffold/python/` |
-| TypeScript | `standards/lang/typescript/`（命名/体量/Vue 已生效） | 待建 |
+| TypeScript | `standards/lang/typescript/`（命名/体量/Vue 已生效） | `standards/templates/repo-scaffold/vue/` |
 
 - 本文件只做「门 + 地图」：不复制标准条文、不写设计说明、不堆判例叙事。
 - 没有的内容写「无」并删除整行，不要留空占位。
@@ -23,7 +23,7 @@
 1. **开工前**：按任务域查 §4 硬门槛表，读对应规则全文再动手——门行只是底线，不是全文。
 2. **分支**：从 `dev` 拉短分支（`feat/fix/docs/chore/*`），PR 回 `dev`；禁止直推 `main`/`dev`（模型见 `standards/core/branching.md`）。
 3. **改代码后**：<本栈全门命令> 必须 0 error / 0 warning；确认产物晚于最后编辑再跑测试。
-4. **依赖变更**：走本栈锁文件（C#：`Directory.Packages.props`；Go：`go.mod/go.sum`；Python：`uv.lock`），禁止裸安装。
+4. **依赖变更**：走本栈锁文件（C#：`Directory.Packages.props`；Go：`go.mod/go.sum`；Python：`uv.lock`；Node：`pnpm-lock.yaml`），禁止裸安装。
 5. **长跑/压测前**：确认无残留进程与旧产物；卡死先取证（栈/转储/线程快照）再终止，禁止先杀后取证。
 6. **提交前**：本地过格式化/lint/类型/测试；PR 描述含变更、验证、影响面与回滚。
 7. **规范改动**：跑 `standards-check`（e30）；新增/修改规则先在 `registry.json` 登记编号。
