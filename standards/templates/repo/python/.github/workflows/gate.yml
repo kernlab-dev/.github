@@ -1,7 +1,8 @@
 name: Gate
 
 # KernLab 单入口（本仓唯一 workflow）。规范：kernlab-dev/.github 的 CI-GATE.md。
-# 本仓为 Python 栈：v10 使用 stacks: python（format/lint/type/test 由组织 reusable 执行）。
+# 派生自 workflow-templates/gate.yml：节点/needs/显示名保持同步，仅 v10 stacks 为 Python 差异。
+# 本仓为 Python 栈：v10 使用 stacks: python（format/lint/type/test 由组织 reusable/action 执行）。
 on:
   push:
     branches: [main]
@@ -16,8 +17,6 @@ concurrency:
 
 permissions:
   contents: read
-  # r10 发布（OIDC）需要顶层授权；未启用发布时保留无副作用
-  id-token: write
 
 jobs:
   # ── 入口层（恒跑）──
