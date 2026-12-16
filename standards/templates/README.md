@@ -3,6 +3,7 @@
 | 模板 | 用途 |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 仓规则入口模板（门 + 地图）：执行铁律、规则源地图、目录契约、硬门槛表（含分支与规范自检）、成熟度、判例纪律 |
+| [`ci/slots/`](ci/slots/) | v20-extension / v40-heavy 仓槽位模板：仅 workflow_call、命名/超时/secrets/收尾契约 |
 | [`repo/python/`](repo/python/) | Python 仓脚手架：pyproject（uv/ruff/mypy/pytest）、`src` 布局、gate.yml、AGENTS.md、冒烟测试 |
 | [`docs-site/dotnet-docfx/`](docs-site/dotnet-docfx/) | .NET/docfx 文档站模板：样式/导航/构建/发布 + 接入步骤与反模式（仅 .NET 产品仓） |
 
