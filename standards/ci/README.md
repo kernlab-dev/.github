@@ -22,7 +22,7 @@
 |---|---|
 | 已接 `gate.yml`，v10 指向中央 `reusable-v10-ci.yml@main` | **无需改 CI**；下一轮代码 PR 自动执行 standards 阶段（缺省 `advisory`） |
 | 本地 v10 槽位，内部转调中央 reusable | 继承；按槽位传入的 `stacks` / 路径执行，无需改 CI |
-| 本地 v10 槽位完全自写（不经中央 reusable） | **不继承**；需迁回中央 v10，或把 standards 阶段抽成公共 action 后接入 |
+| 本地 v10 槽位完全自写（不经中央 reusable） | 不继承；在槽位 build 后直接 `uses: kernlab-dev/.github/.github/actions/{standards-contract,node-standards,go-standards,dotnet-standards}@main` |
 | 仍用旧 reusable（`reusable-ci` 等 main 线） | 不继承；等 `dev → main` 统一后迁移 |
 | 要阻断违规 | 在 v10 的 `with:` 加 `standards_mode: 'enforce'`；可同时指定 `standards_baseline` |
 | 纯文档 PR（`docs/* → dev`） | v10 不激活，standards 阶段不执行（快车道） |
