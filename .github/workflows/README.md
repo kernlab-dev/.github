@@ -16,7 +16,6 @@
 | `reusable-m10-docs-merge.yml` | m10 | docs 自动合并：竞态复核 + squash + 删分支 |
 | `reusable-r10-release.yml` | r10 | 发布管线：build → pack → publish |
 | `reusable-w10-docs-deploy.yml` | w10 | 文档站：构建 → 聚合 → 上站 |
-| `reusable-v50-standards.yml` | v50 | **DEPRECATED** 兼容 wrapper → `e30`；仅旧 gate 使用 |
 | `o10-nuget-unlist.yml` | o10 | 运维：NuGet 软下架（dispatch-only，组织中央单实例） |
 
 ## 2. 兼容旧名（仍有引用，禁止删除）
@@ -76,7 +75,6 @@
 | `v20` | 仓槽位（仅 `workflow_call`）→ 外部端点 / e2e / 集群；契约 §7.0，模板 `standards/templates/ci/slots/v20-extension.yml` |
 | `v30` | checkout → 改动 md/mdx 的站内相对链接解析 |
 | `v40` | 仓槽位 → AOT / 长稳 / 压测 / 全矩阵（仅 schedule/dispatch/push main）；契约 §7.0，模板 `standards/templates/ci/slots/v40-heavy.yml` |
-| `v50` | **DEPRECATED** 兼容 wrapper → e30 `corpus` / `refs` |
 | `m10` | 竞态复核 → `mergeable` 退避 → squash 合并 + 删临时分支 |
 | `r10` | build job：checkout/setup → build+test（可选）→ pack → upload；publish job：**仅 tag `v*`** → 登录 → push nupkg/snupkg |
 | `w10` | checkout → 运行守卫（step output `run`）→ Setup .NET/DocFX → metadata → build → upload → 触发聚合 |

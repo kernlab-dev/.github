@@ -13,7 +13,7 @@
 | 阶段 | 检查对象 | 载体 | 节点 |
 |---|---|---|---|
 | **代码规范阶段** | 源码格式、命名、体量、配置契约 | v10 内嵌步骤 | `v10-ci` |
-| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `e30-standards`（旧 `v50-standards` 为兼容 wrapper） |
+| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `e30-standards` |
 
 资源容量、runner 机群、自愈与监控见私有仓 `ops/ci/`；事故与判例见 `cases/ci-gate.md`，本文件不复述。
 
@@ -69,7 +69,6 @@
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
-| `v50-standards` | 兼容 wrapper → `e30-standards`；DEPRECATED，不再新接 | `ubuntu-latest` | `reusable-v50-standards.yml` |
 | `m10-docs-merge` | 快速通道 squash 合并 + 删临时分支 | `ubuntu-latest` | `reusable-m10-docs-merge.yml` |
 | `r10-release` | 发布管线（build → pack → publish） | `ubuntu-latest` | `reusable-r10-release.yml` |
 | `w10-docs-deploy` | 文档站构建 → 聚合 → 上站 | `ubuntu-latest` | `reusable-w10-docs-deploy.yml` |
@@ -273,23 +272,18 @@ dotnet:  build → dotnet format → test
 仓槽位形态，契约见 §7.0；模板 [`standards/templates/ci/slots/v40-heavy.yml`](standards/templates/ci/slots/v40-heavy.yml)。
 只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、压测、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
 
-### 7.9 `v50-standards`（DEPRECATED）
-
-兼容 wrapper，转调 `e30-standards`。仅保留给未迁移的旧 gate；新接线一律用 `e30-standards`。
-退役条件：全部仓的 `dev` / `main` gate 不再出现 `reusable-v50-standards.yml` 移动引用；钉 SHA 引用不阻塞删除。
-
-### 7.10 `r10-release`
+### 7.9 `r10-release`
 
 内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
 关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
 publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格式与前缀由 e10 校验），不只依赖 gate 条件；OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 
-### 7.11 `w10-docs-deploy`
+### 7.10 `w10-docs-deploy`
 
 运行守卫以 step output `run` 控制后续步骤：`product`/`project_paths` 未配置 → 恒成功空转；`push main` 无文档路径 → 空转。禁止用 step 级 `exit 0` 当跳过——那只结束当前 step，后续 DocFX 仍会执行。
 有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
 
-### 7.12 `o10-nuget-unlist`
+### 7.11 `o10-nuget-unlist`
 
 运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 `ops/RELEASE.md`。
 
@@ -337,7 +331,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 7. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
 8. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
 9. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
-10. 启用 `e30-standards`（缺省接线，`v10` 与 `m10` 以其为前置）；规则正典仓用 `standards-selfcheck.yml` 自检。旧 `v50-standards` 仅作兼容 wrapper。
+10. 启用 `e30-standards`（缺省接线，`v10` 与 `m10` 以其为前置）；规则正典仓用 `standards-selfcheck.yml` 自检。
 
 ## 附录 B 判例索引
 

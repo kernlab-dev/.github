@@ -311,44 +311,13 @@ jobs:
 
       - name: Node 规范检查（format/lint/type）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.node == 'true'
-        shell: bash
-        env:
-          MODE: ${{ inputs.standards_mode }}
-          PROJECT_DIR: ${{ inputs.node_project_path }}
-          NODE_FORMAT: ${{ inputs.node_format_command }}
-          NODE_LINT: ${{ inputs.node_lint_command }}
-          NODE_TYPE: ${{ inputs.node_type_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          if [ -f pnpm-lock.yaml ]; then RUN="pnpm exec"
-          elif [ -f yarn.lock ]; then RUN="yarn"
-          elif [ -f package-lock.json ]; then RUN="npx --no-install"
-          else RUN="npm exec --"; fi
-          fail=0
-          run_gate() {
-            label="$1"; cmd="$2"; tool="${cmd%% *}"
-            if ! $RUN "$tool" --version >/dev/null 2>&1; then
-              if [ "$MODE" = "enforce" ]; then
-                echo "::error::node 规范门缺工具：$label（$tool）"
-                return 1
-              fi
-              echo "::notice::node 规范门缺工具：$label（$tool），advisory 跳过"
-              return 0
-            fi
-            echo "+ $RUN $cmd"
-            if $RUN $cmd; then return 0; fi
-            if [ "$MODE" = "enforce" ]; then
-              echo "::error::node 规范门失败：$label"
-              return 1
-            fi
-            echo "::warning::node 规范门失败：$label（advisory）"
-            return 0
-          }
-          [ -n "$NODE_FORMAT" ] && { run_gate "format" "$NODE_FORMAT" || fail=1; }
-          [ -n "$NODE_LINT" ] && { run_gate "lint" "$NODE_LINT" || fail=1; }
-          [ -n "$NODE_TYPE" ] && { run_gate "type" "$NODE_TYPE" || fail=1; }
-          exit $fail
+        uses: kernlab-dev/.github/.github/actions/node-standards@feat/v10-standard-node
+        with:
+          mode: ${{ inputs.standards_mode }}
+          project-dir: ${{ inputs.node_project_path }}
+          format-command: ${{ inputs.node_format_command }}
+          lint-command: ${{ inputs.node_lint_command }}
+          type-command: ${{ inputs.node_type_command }}
 
       - name: Node 测试
         if: steps.stacks.outputs.node == 'true' && inputs.node_test_command != ''
@@ -416,11 +385,10 @@ jobs:
             echo "::notice::venv 无 $tool——跳过：$PY_TEST"
           fi
 
-      - name: Go 构建与规范检查
+      - name: Go 构建与 vet
         if: steps.stacks.outputs.go == 'true'
         shell: bash
         env:
-          MODE: ${{ inputs.standards_mode }}
           PROJECT_DIR: ${{ inputs.go_project_path }}
         run: |
           set -e
@@ -428,34 +396,13 @@ jobs:
           echo "go 栈目录：$(pwd)"
           go build ./...
           go vet ./...
-          if [ "$MODE" = "off" ]; then exit 0; fi
-          fail=0
-          fmt_out=$(find . -type f -name '*.go' -not -path './vendor/*' -not -path './.git/*' -print0 | xargs -0 -r gofmt -l)
-          if [ -n "$fmt_out" ]; then
-            echo "$fmt_out" | sed 's/^/  /'
-            if [ "$MODE" = "enforce" ]; then
-              echo "::error::go 规范门失败：以下文件未 gofmt"
-              fail=1
-            else
-              echo "::warning::go 规范门：以下文件未 gofmt（advisory）"
-            fi
-          fi
-          if command -v golangci-lint >/dev/null 2>&1; then
-            if golangci-lint run ./...; then
-              :
-            elif [ "$MODE" = "enforce" ]; then
-              echo "::error::go 规范门失败：golangci-lint"
-              fail=1
-            else
-              echo "::warning::go 规范门失败：golangci-lint（advisory）"
-            fi
-          elif [ "$MODE" = "enforce" ]; then
-            echo "::error::runner 缺 golangci-lint——按 ops-kit/images/ci-runner/install.sh 补齐基线（CI-GATE §8）"
-            fail=1
-          else
-            echo "::notice::runner 未预装 golangci-lint——命名/体量仅审查（advisory）"
-          fi
-          exit $fail
+
+      - name: Go 规范检查（gofmt/golangci）
+        if: inputs.standards_mode != 'off' && steps.stacks.outputs.go == 'true'
+        uses: kernlab-dev/.github/.github/actions/go-standards@feat/v10-standard-node
+        with:
+          mode: ${{ inputs.standards_mode }}
+          project-dir: ${{ inputs.go_project_path }}
 
       - name: Go 测试
         if: steps.stacks.outputs.go == 'true'
@@ -474,22 +421,10 @@ jobs:
 
       - name: .NET 规范检查（format）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.dotnet == 'true'
-        shell: bash
-        env:
-          MODE: ${{ inputs.standards_mode }}
-          SOLUTION: ${{ inputs.solution }}
-        run: |
-          set -e
-          if [ -n "$SOLUTION" ]; then set -- "$SOLUTION"; else set --; fi
-          if dotnet format "$@" --verify-no-changes --no-restore; then
-            exit 0
-          fi
-          if [ "$MODE" = "enforce" ]; then
-            echo "::error::.NET 规范门失败：dotnet format --verify-no-changes"
-            exit 1
-          fi
-          echo "::warning::.NET 规范门失败：dotnet format --verify-no-changes（advisory）"
-          exit 0
+        uses: kernlab-dev/.github/.github/actions/dotnet-standards@feat/v10-standard-node
+        with:
+          mode: ${{ inputs.standards_mode }}
+          solution: ${{ inputs.solution }}
 
       - name: .NET 测试
         if: steps.stacks.outputs.dotnet == 'true' && (inputs.test_solution || inputs.test_projects != '')

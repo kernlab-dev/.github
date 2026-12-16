@@ -1,0 +1,33 @@
+name: dotnet-standards
+description: .NET 规范检查（dotnet format --verify-no-changes）
+
+inputs:
+  mode:
+    description: 'off | advisory | enforce'
+    required: false
+    default: 'advisory'
+  solution:
+    description: '解决方案/项目路径（空 = 当前目录）'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: .NET 规范检查
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        SOLUTION: ${{ inputs.solution }}
+      run: |
+        set -e
+        if [ -n "$SOLUTION" ]; then set -- "$SOLUTION"; else set --; fi
+        if dotnet format "$@" --verify-no-changes --no-restore; then
+          exit 0
+        fi
+        if [ "$MODE" = "enforce" ]; then
+          echo "::error::.NET 规范检查失败：dotnet format --verify-no-changes"
+          exit 1
+        fi
+        echo "::warning::.NET 规范检查失败：dotnet format --verify-no-changes（advisory）"
+        exit 0

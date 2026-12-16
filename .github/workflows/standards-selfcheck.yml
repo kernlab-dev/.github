@@ -7,7 +7,6 @@ on:
     paths:
       - 'standards/**'
       - '.github/workflows/reusable-e30-standards.yml'
-      - '.github/workflows/reusable-v50-standards.yml'
       - '.github/workflows/standards-selfcheck.yml'
   push:
     branches: [main]
