@@ -34,6 +34,7 @@ gate 的 job 只做 `uses: ./.github/workflows/<node>.yml`，槽位内部才放�
 - 禁止 `secrets: inherit`；所有 secrets 在 `workflow_call.secrets` 声明并由 gate 显式映射。
 - 自建机步骤禁止 `sudo` / `apt-get` 安装（INV-9）；缺工具指向 runner 安装器。
 - 不重复 v10 的 build/test；v20 只做 v10 之后的扩展验证，v40 只做重型验证。
+- 复杂脚本放仓内 `.github/scripts/`，YAML 只做接线（CI-GATE §7.0.1）；脚本 `.sh` / `.py` 均可，按扩展名选解释器。
 - v20 单 job ≤30 分钟；v40 只由 `schedule` / `dispatch` / `push main` 激活，显式设置 timeout。
 - 资源收尾步骤必须 `if: always()`；外部测试栈/容器/临时目录在失败路径也释放。
 - gate.yml 内不得内联槽位步骤——槽位逻辑只放槽位文件（INV-5）。

@@ -60,6 +60,8 @@ jobs:
     #   stacks: 'node,python,dotnet'
     #   node_project_path: 'src/ui'
     #   python_project_path: 'ml'
+    # 前端（Vue/React）按 Node 栈配置：stacks 含 node + node_project_path；
+    # Node 前置于 .NET 是前端产物内嵌依赖，不代表 Node 从属于 .NET。
     # 自建机（工具链预装、作业内不下载）：
     # with:
     #   runner: linux-h

@@ -13,7 +13,7 @@
 | 阶段 | 检查对象 | 载体 | 节点 |
 |---|---|---|---|
 | **代码规范阶段** | 源码格式、命名、体量、配置契约 | v10 内嵌步骤 | `v10-ci` |
-| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `e30-standards`（旧 `v50-standards` 为兼容 wrapper） |
+| **规范语料自检** | 规范文档的编号、册结构、禁叙事、链接 | 独立工作流 | `e30-standards` |
 
 资源容量、runner 机群、自愈与监控见私有仓 `ops/ci/`；事故与判例见 `cases/ci-gate.md`，本文件不复述。
 
@@ -69,7 +69,6 @@
 | `v20-extension` | 仓扩展验证（外部端点 / e2e / 集群） | 按仓（`linux-h` / `linux-l`） | 仓槽位 |
 | `v30-docs` | docs 质量门（文档站内死链） | `ubuntu-latest` | `reusable-v30-docs.yml` |
 | `v40-heavy` | 重线（AOT / 长稳 / 全矩阵） | `linux-l` / `linux-h` | 仓槽位 |
-| `v50-standards` | 兼容 wrapper → `e30-standards`；DEPRECATED，不再新接 | `ubuntu-latest` | `reusable-v50-standards.yml` |
 | `m10-docs-merge` | 快速通道 squash 合并 + 删临时分支 | `ubuntu-latest` | `reusable-m10-docs-merge.yml` |
 | `r10-release` | 发布管线（build → pack → publish） | `ubuntu-latest` | `reusable-r10-release.yml` |
 | `w10-docs-deploy` | 文档站构建 → 聚合 → 上站 | `ubuntu-latest` | `reusable-w10-docs-deploy.yml` |
@@ -126,6 +125,22 @@
 | 复用 | 不重复 v10 的 build/test；gate.yml 内不得内联槽位步骤（INV-5） |
 | 模板 | [`standards/templates/ci/slots/`](standards/templates/ci/slots/README.md)（`v20-extension.yml` / `v40-heavy.yml`） |
 
+#### 7.0.1 脚本与 action 边界
+
+`run:` 内超过 15 行、含分支/循环/解析/重试的脚本必须落文件，YAML 只做接线：
+
+| 逻辑位置 | 存放 | 调用 |
+|---|---|---|
+| 中央 reusable / action | `.github/actions/<id>/scripts/` | `bash "$GITHUB_ACTION_PATH/scripts/x.sh"` 或 `python3 .../x.py` |
+| 仓内 gate / v20 / v40 槽位 | 仓内 `.github/scripts/` | `bash .github/scripts/x.sh` |
+| 规范度量 | `standards/tools/` | 直接调用 |
+
+- 语言按扩展名：`.sh` 用 bash，`.py` 用 python3；不强制 shell。
+- 输入只经环境变量；脚本内禁止出现 `${{ }}`，保证本地可复现。
+- `.sh` 必须 `set -euo pipefail`；`.py` 标准库优先；两者都写 `$GITHUB_OUTPUT`、`::error` 与明确退出码。
+- 脚本必须 LF、`bash -n` / `py_compile` 通过；CI 增加脚本自检。
+- 中央脚本不得依赖调用仓路径；reusable 不得为取脚本再 checkout 自身仓（会引入 `Post checkout`）。
+
 ### 7.1 `e10-policy`
 
 | 输入 | 缺省 | 语义 |
@@ -178,16 +193,15 @@
 | `stacks` | `dotnet` | 逗号分隔的栈集合：`dotnet` / `node` / `python` / `go`。未知值 → 红 |
 | `toolchain_mode` | `setup` | `setup` = 托管机，用 setup-* 动作下载并缓存；`preinstalled` = 自建机，只断言不下载（INV-9） |
 
-执行顺序固定：`node → python → go → dotnet`。`node` 前置是硬约束（卫星 UI 构建产物在 .NET 构建期内嵌）；`stacks` 只表达集合，不表达顺序。
+执行顺序固定：`node → python → go → dotnet`。`node` 前置是前端构建产物在 .NET 构建期内嵌的依赖，不代表 Node 从属于 .NET；`stacks` 只表达集合，不表达顺序。
 
-每栈内部阶段固定：**安装/还原 → 构建 → 规范门 → 测试**；Python 为 `sync → format → lint → type → test`。规范工具 checkout 与契约/体量在所有栈之前执行，legacy UI 在 dotnet 构建前完成 `npm ci → build → Node 规范门`。
+每栈内部阶段固定：**安装/还原 → 构建 → 规范门 → 测试**；Python 为 `sync → format → lint → type → test`。规范工具 checkout 与契约/体量在所有栈之前执行。前端（Vue/React）不设独立输入，按 Node 栈执行；Node 前置于 .NET 是因为前端产物在 .NET 构建期内嵌，不代表 Node 从属于 .NET。
 
 ```
 规范工具 + 契约/体量
 node:    install → build → format/lint/type → test
 python:  sync → format → lint → type → test
 go:      build → vet → gofmt/golangci → test
-legacy:  npm ci → build → format/lint/type
 dotnet:  build → dotnet format → test
 ```
 
@@ -246,20 +260,15 @@ dotnet:  build → dotnet format → test
 |---|---|---|
 | `standards_mode` | `advisory` | `off` 关闭；`advisory` 只报告；`enforce` 违规即红 |
 | `standards_baseline` | `docs/rules/size-baseline.json` | 体量基线；不存在 = 零基线 |
-| `standards_ref` | `main` | 中央工具仓 checkout ref |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：中央工具 checkout（sparse `standards/tools`）+ 契约/体量（所有栈之前）→ Node 规范门（build 后、test 前）→ Go 规范门（build/vet 后、test 前）→ .NET 规范门（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范门失败会阻断该栈测试；advisory 只报告并继续。
+执行顺序：composite action `standards-contract`（action 包内调用 `ci-standards.py`，无二次 checkout）+ 契约/体量（所有栈之前）→ Node 规范检查（build 后、test 前）→ Go 规范检查（build/vet 后、test 前）→ .NET 规范检查（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范检查失败会阻断该栈测试；advisory 只报告并继续。
 
 - 契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。
 - Go 命名与体量依赖 runner 预装的 `golangci-lint`；未预装时 `advisory` 记 notice，`enforce` 红。
 - 阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。
 - 覆盖范围只限通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
 - 本阶段按 Linux runner 设计；Windows 腿需仓槽位自行接入。
-
-#### 7.4.7 卫星 UI 兼容形态（legacy）
-
-`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
 ### 7.5 `v20-extension`
 
@@ -279,23 +288,18 @@ dotnet:  build → dotnet format → test
 仓槽位形态，契约见 §7.0；模板 [`standards/templates/ci/slots/v40-heavy.yml`](standards/templates/ci/slots/v40-heavy.yml)。
 只在 `schedule` / `dispatch` / `push main` 激活。AOT 探针、长稳、压测、全矩阵归此节点；不得塞入 PR 路径（INV-8）。资源配额见私有仓 `ops/ci/limits.md`。
 
-### 7.9 `v50-standards`（DEPRECATED）
-
-兼容 wrapper，转调 `e30-standards`。仅保留给未迁移的旧 gate；新接线一律用 `e30-standards`。
-退役条件：全部仓的 `dev` / `main` gate 不再出现 `reusable-v50-standards.yml` 移动引用；钉 SHA 引用不阻塞删除。
-
-### 7.10 `r10-release`
+### 7.9 `r10-release`
 
 内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
 关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
 publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格式与前缀由 e10 校验），不只依赖 gate 条件；OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 
-### 7.11 `w10-docs-deploy`
+### 7.10 `w10-docs-deploy`
 
 运行守卫以 step output `run` 控制后续步骤：`product`/`project_paths` 未配置 → 恒成功空转；`push main` 无文档路径 → 空转。禁止用 step 级 `exit 0` 当跳过——那只结束当前 step，后续 DocFX 仍会执行。
 有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
 
-### 7.12 `o10-nuget-unlist`
+### 7.11 `o10-nuget-unlist`
 
 运维层，dispatch-only、组织中央单实例、不属于仓 gate 节点；参数与回滚口径见 `ops/RELEASE.md`。
 
@@ -317,7 +321,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 |---|---|
 | 权限 | 顶层只给 `contents: read` + `id-token: write`；节点内不提升 |
 | secrets | 只在 `r10-release`（`NUGET_*`）、`w10-docs-deploy`（`DOCS_SYNC_TOKEN`）、`m10-docs-merge`（`DOCS_MERGE_PAT`）做映射 |
-| 代码规范工具 | 只读 checkout 中央 `.github`（`standards_ref`，缺省 `main`），不投递 secrets；ref 变更与 reusable 引用同属供应链面 |
+| 代码规范工具 | 只读执行中央 `.github/actions/standards-contract@main`；不投递 secrets；action ref 与 reusable 引用同属供应链面 |
 | fork PR | GitHub 原生不投递 secrets；同仓 PR 的 secrets 只在被映射节点可见 |
 | 组织 secret | Free 计划对私有仓不投递，必须每仓各配一份（送达以运行期探针为准） |
 | PAT | `DOCS_MERGE_PAT` = Contents RW + Pull requests RW，专用 machine 账号；禁用 `GITHUB_TOKEN` 做合并身份 |
@@ -343,7 +347,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 7. 需要发布/文档站：启用 `r10-release` / `w10-docs-deploy` 并配 secrets。
 8. 删除旧入口文件（`ci.yml` / `policy.yml` / `release.yml` / `docs-deploy.yml`）。
 9. `workflow_dispatch` 冒烟 PR 与 tag 两路径；`actionlint` 本地为零。
-10. 启用 `e30-standards`（缺省接线，`v10` 与 `m10` 以其为前置）；规则正典仓用 `standards-selfcheck.yml` 自检。旧 `v50-standards` 仅作兼容 wrapper。
+10. 启用 `e30-standards`（缺省接线，`v10` 与 `m10` 以其为前置）；规则正典仓用 `standards-selfcheck.yml` 自检。
 
 ## 附录 B 判例索引
 

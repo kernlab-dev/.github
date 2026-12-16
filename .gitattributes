@@ -1,0 +1,5 @@
+# CI 脚本与工作流必须 LF：脚本会被 bash/python 直接执行，CRLF 会改变语法。
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

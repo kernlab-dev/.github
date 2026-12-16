@@ -16,7 +16,6 @@
 | `reusable-m10-docs-merge.yml` | m10 | docs 自动合并：竞态复核 + squash + 删分支 |
 | `reusable-r10-release.yml` | r10 | 发布管线：build → pack → publish |
 | `reusable-w10-docs-deploy.yml` | w10 | 文档站：构建 → 聚合 → 上站 |
-| `reusable-v50-standards.yml` | v50 | **DEPRECATED** 兼容 wrapper → `e30`；仅旧 gate 使用 |
 | `o10-nuget-unlist.yml` | o10 | 运维：NuGet 软下架（dispatch-only，组织中央单实例） |
 
 ## 2. 兼容旧名（仍有引用，禁止删除）
@@ -72,11 +71,10 @@
 | `e10` | checkout → PR branch policy →（tag）Setup .NET → tag policy |
 | `e20` | checkout → PR 全量 diff 分诊 → `docs_only` |
 | `e30` | checkout → `corpus` / `refs` 自检（v10 与 m10 的前置） |
-| `v10` | checkout → 栈解析/预检/setup → 规范工具 + 契约/体量 → node install/build → 规范门 → test → python sync → format/lint/type → test → go build/vet → gofmt/golangci → test → legacy UI build → Node 规范门 → dotnet build → format → test |
+| `v10` | checkout → 栈解析/预检/setup → `standards-contract` action（契约/体量，无二次 checkout）→ node install/build → 规范检查 → test → python sync → format/lint/type → test → go build/vet → gofmt/golangci → test → dotnet build → format → test（前端按 Node 栈，不设 UI 特例） |
 | `v20` | 仓槽位（仅 `workflow_call`）→ 外部端点 / e2e / 集群；契约 §7.0，模板 `standards/templates/ci/slots/v20-extension.yml` |
 | `v30` | checkout → 改动 md/mdx 的站内相对链接解析 |
 | `v40` | 仓槽位 → AOT / 长稳 / 压测 / 全矩阵（仅 schedule/dispatch/push main）；契约 §7.0，模板 `standards/templates/ci/slots/v40-heavy.yml` |
-| `v50` | **DEPRECATED** 兼容 wrapper → e30 `corpus` / `refs` |
 | `m10` | 竞态复核 → `mergeable` 退避 → squash 合并 + 删临时分支 |
 | `r10` | build job：checkout/setup → build+test（可选）→ pack → upload；publish job：**仅 tag `v*`** → 登录 → push nupkg/snupkg |
 | `w10` | checkout → 运行守卫（step output `run`）→ Setup .NET/DocFX → metadata → build → upload → 触发聚合 |

@@ -37,14 +37,15 @@
 
 ## 2. 执行顺序
 
-1. **所有栈之前**：checkout 中央工具仓 → 契约校验 + 体量度量（纯文件扫描，不依赖栈工具链）。
+1. **所有栈之前**：运行 `standards-contract` composite action → 契约校验 + 体量度量（action 包内调用脚本，无二次 checkout）。
 2. **每栈内部**：安装/还原 → 构建 → 规范门 → 测试；跨栈顺序仍为 `node → python → go → dotnet`。
-   - Node：install → build → `prettier` / `eslint` / `tsc` → test
+   - Node：install → build → `prettier` / `eslint` / `tsc` → test（Vue/React 前端同样走 Node 栈）
    - Python：`uv sync` → format → lint → type → test
    - Go：build → vet → `gofmt` / `golangci-lint` → test
-   - legacy UI：`npm ci` → build → Node 规范门
    - .NET：build → `dotnet format --verify-no-changes` → test
 3. `enforce` 下规范门失败会阻断该栈测试；`advisory` 只报告并继续执行测试。
+
+脚本单源：v10 各步在 `.github/actions/v10-step/scripts/`，四个规范门在各自 action 的 `scripts/`（`.sh` / `.py` 混用按扩展名）。reusable 不再为取脚本二次 checkout，也不在 YAML 内保留长 `run:`。
 
 ## 3. 模式
 

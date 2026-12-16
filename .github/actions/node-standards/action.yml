@@ -1,0 +1,37 @@
+name: node-standards
+description: Node 规范检查（prettier / eslint / tsc）
+
+inputs:
+  mode:
+    description: 'off | advisory | enforce'
+    required: false
+    default: 'advisory'
+  project-dir:
+    description: 'node 工程目录'
+    required: false
+    default: ''
+  format-command:
+    description: '格式检查命令（经包管理器 exec）'
+    required: false
+    default: 'prettier --check .'
+  lint-command:
+    description: 'lint 命令'
+    required: false
+    default: 'eslint .'
+  type-command:
+    description: '类型检查命令'
+    required: false
+    default: 'tsc --noEmit'
+
+runs:
+  using: composite
+  steps:
+    - name: Node 规范检查
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        PROJECT_DIR: ${{ inputs.project-dir }}
+        NODE_FORMAT: ${{ inputs.format-command }}
+        NODE_LINT: ${{ inputs.lint-command }}
+        NODE_TYPE: ${{ inputs.type-command }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/check.sh"
