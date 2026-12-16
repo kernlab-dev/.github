@@ -141,4 +141,4 @@
 
 ## 5. 关联与边界
 
-通用编码条款见 `../../core/coding.md`；实现层失败、并发与资源见 `../../core/development.md`；测试见 `testing.md`；仓模板见 `../../templates/repo/python/`。
+通用编码条款见 `../../core/coding.md`；实现层失败、并发与资源见 `../../core/development.md`；测试见 `testing.md`；仓模板见 `../../templates/repo-scaffold/python/`。

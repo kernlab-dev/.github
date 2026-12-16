@@ -8,11 +8,11 @@
 
 ## 0. 填写说明（生成后删除本节）
 
-| 语言 | 语言包 | 仓模板 |
+| 语言 | 语言包 | 仓脚手架 |
 |---|---|---|
 | C# | `standards/lang/csharp/` | 参考 `repo-template` 仓 |
 | Go | `standards/lang/go/` | 待建 |
-| Python | `standards/lang/python/` | `standards/templates/repo/python/` |
+| Python | `standards/lang/python/` | `standards/templates/repo-scaffold/python/` |
 | TypeScript | `standards/lang/typescript/`（命名/体量/Vue 已生效） | 待建 |
 
 - 本文件只做「门 + 地图」：不复制标准条文、不写设计说明、不堆判例叙事。

@@ -1,13 +1,13 @@
-# Python 仓模板
+# Python 仓脚手架
 
-按组织 Python 标准（[`standards/lang/python/`](../../../lang/python/)）预置的最小可运行仓骨架。
+按组织 Python 标准（[`standards/lang/python/`](../../../lang/python/)）预置的最小可运行仓脚手架。
 
 ## 使用
 
 1. 复制本目录到新仓根：
 
    ```bash
-   cp -r standards/templates/repo/python/* <新仓>/
+   cp -r standards/templates/repo-scaffold/python/* <新仓>/
    ```
 
 2. 改包名：`src/kernlab_app/` → `src/<你的包名>/`，同步修改：
