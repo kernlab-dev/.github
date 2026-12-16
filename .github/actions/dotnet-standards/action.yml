@@ -19,15 +19,4 @@ runs:
       env:
         MODE: ${{ inputs.mode }}
         SOLUTION: ${{ inputs.solution }}
-      run: |
-        set -e
-        if [ -n "$SOLUTION" ]; then set -- "$SOLUTION"; else set --; fi
-        if dotnet format "$@" --verify-no-changes --no-restore; then
-          exit 0
-        fi
-        if [ "$MODE" = "enforce" ]; then
-          echo "::error::.NET 规范检查失败：dotnet format --verify-no-changes"
-          exit 1
-        fi
-        echo "::warning::.NET 规范检查失败：dotnet format --verify-no-changes（advisory）"
-        exit 0
+      run: bash "$GITHUB_ACTION_PATH/scripts/check.sh"

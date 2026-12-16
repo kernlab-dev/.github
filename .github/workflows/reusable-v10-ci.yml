@@ -163,70 +163,23 @@ jobs:
 
       - name: 栈解析
         id: stacks
-        shell: bash
-        env:
-          STACKS: ${{ inputs.stacks }}
-        run: |
-          set -e
-          s=",$(echo "$STACKS" | tr -d ' '),"
-          for id in dotnet node python go; do
-            case "$s" in
-              *",$id,"*) echo "$id=true" >> "$GITHUB_OUTPUT" ;;
-              *)         echo "$id=false" >> "$GITHUB_OUTPUT" ;;
-            esac
-          done
-          unknown=$(echo "$STACKS" | tr ',' '\n' | sed '/^$/d' | grep -vxE 'dotnet|node|python|go' || true)
-          if [ -n "$unknown" ]; then
-            echo "::error::未知 stack：$unknown（允许 dotnet,node,python,go）"
-            exit 1
-          fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: stack-parse
+          stacks: ${{ inputs.stacks }}
 
       - name: 工具链预检（preinstalled）
         if: inputs.toolchain_mode == 'preinstalled'
-        shell: bash
-        env:
-          GET_DOTNET: ${{ steps.stacks.outputs.dotnet }}
-          GET_NODE: ${{ steps.stacks.outputs.node }}
-          GET_PYTHON: ${{ steps.stacks.outputs.python }}
-          GET_GO: ${{ steps.stacks.outputs.go }}
-          NODE_WANT: ${{ inputs.node_version }}
-          GO_WANT: ${{ inputs.go_version }}
-          PY_WANT: ${{ inputs.python_version }}
-        run: |
-          set -e
-          fail=0
-          need() { command -v "$1" >/dev/null 2>&1 || { echo "::error::runner 缺 $1（$2）"; fail=1; }; }
-          if [ "$GET_DOTNET" = "true" ]; then
-            need dotnet '.NET SDK'
-            dotnet --list-sdks 2>/dev/null | head -3 || true
-          fi
-          if [ "$GET_NODE" = "true" ]; then
-            need node 'Node.js'; need npm 'npm'
-            if command -v node >/dev/null 2>&1; then
-              got=$(node --version | sed 's/^v//' | cut -d. -f1)
-              [ "$got" = "${NODE_WANT%%.*}" ] || { echo "::error::node major=$got，期望 ${NODE_WANT%%.*}"; fail=1; }
-            fi
-          fi
-          if [ "$GET_PYTHON" = "true" ]; then
-            need uv 'uv（Python）'
-            uv python find "$PY_WANT" >/dev/null 2>&1 || { echo "::error::uv 找不到 CPython $PY_WANT（UV_PYTHON_INSTALL_DIR 未生效？）"; fail=1; }
-          fi
-          if [ "$GET_GO" = "true" ]; then
-            need go 'Go'
-            if command -v go >/dev/null 2>&1; then
-              gv=$(go env GOVERSION)
-              want="go${GO_WANT}"
-              case "$want" in
-                *.*.*) [ "$gv" = "$want" ] || { echo "::error::go=$gv，期望 $want"; fail=1; } ;;
-                *) case "$gv" in "$want".*) ;; *) echo "::error::go=$gv，期望 $want.x"; fail=1 ;; esac ;;
-              esac
-            fi
-          fi
-          if [ "$fail" -ne 0 ]; then
-            echo "::error::自建机工具链基线缺失——按 ops-kit/images/ci-runner/install.sh 补齐后重跑（CI-GATE §8）"
-            exit 1
-          fi
-          echo "工具链就绪：$(dotnet --version 2>/dev/null || true) | $(node --version 2>/dev/null || true) | $(uv --version 2>/dev/null || true) | $(go env GOVERSION 2>/dev/null || true)"
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: preflight
+          get-dotnet: ${{ steps.stacks.outputs.dotnet }}
+          get-node: ${{ steps.stacks.outputs.node }}
+          get-python: ${{ steps.stacks.outputs.python }}
+          get-go: ${{ steps.stacks.outputs.go }}
+          node-version: ${{ inputs.node_version }}
+          go-version: ${{ inputs.go_version }}
+          python-version: ${{ inputs.python_version }}
 
       - name: 安装 .NET SDK
         if: steps.stacks.outputs.dotnet == 'true' && inputs.toolchain_mode == 'setup' && inputs.use_setup_dotnet
@@ -257,21 +210,11 @@ jobs:
 
       - name: 安装 NativeAOT 工具链
         if: inputs.install_aot_toolchain && runner.os == 'Linux'
-        shell: bash
-        env:
-          MODE: ${{ inputs.toolchain_mode }}
-        run: |
-          set -e
-          if [ "$MODE" = "preinstalled" ]; then
-            command -v clang >/dev/null 2>&1 || { echo "::error::runner 缺 clang（NativeAOT）——ops-kit/images/ci-runner/install.sh"; exit 1; }
-            dpkg -s zlib1g-dev >/dev/null 2>&1 || { echo "::error::runner 缺 zlib1g-dev（NativeAOT）"; exit 1; }
-            echo "AOT 工具链已预装：$(clang --version | head -1)"
-          else
-            sudo apt-get update
-            sudo apt-get install -y clang zlib1g-dev
-          fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: aot
+          toolchain-mode: ${{ inputs.toolchain_mode }}
 
-      # ---- 代码规范：工具与契约（所有栈之前执行，纯文件扫描） ----
       - name: 规范契约与体量（advisory/enforce）
         if: inputs.standards_mode != 'off'
         uses: kernlab-dev/.github/.github/actions/standards-contract@feat/v10-standard-node
@@ -285,29 +228,11 @@ jobs:
 
       - name: Node 安装与构建
         if: steps.stacks.outputs.node == 'true'
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.node_project_path }}
-          NODE_BUILD: ${{ inputs.node_build_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          echo "node 栈目录：$(pwd)"
-          if [ -f pnpm-lock.yaml ]; then
-            command -v pnpm >/dev/null 2>&1 || npm install -g pnpm
-            pnpm install --frozen-lockfile
-          elif [ -f yarn.lock ]; then
-            command -v yarn >/dev/null 2>&1 || npm install -g yarn
-            yarn install --immutable
-          elif [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-          if [ -n "$NODE_BUILD" ]; then
-            echo "+ $NODE_BUILD"
-            $NODE_BUILD
-          fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: node-build
+          project-dir: ${{ inputs.node_project_path }}
+          build-command: ${{ inputs.node_build_command }}
 
       - name: Node 规范检查（format/lint/type）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.node == 'true'
@@ -321,81 +246,36 @@ jobs:
 
       - name: Node 测试
         if: steps.stacks.outputs.node == 'true' && inputs.node_test_command != ''
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.node_project_path }}
-          NODE_TEST: ${{ inputs.node_test_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          echo "+ $NODE_TEST"
-          $NODE_TEST
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: node-test
+          project-dir: ${{ inputs.node_project_path }}
+          test-command: ${{ inputs.node_test_command }}
 
       - name: Python 同步与规范检查
         if: steps.stacks.outputs.python == 'true'
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.python_project_path }}
-          PY_FORMAT: ${{ inputs.python_format_command }}
-          PY_LINT: ${{ inputs.python_lint_command }}
-          PY_TYPE: ${{ inputs.python_type_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          echo "python 栈目录：$(pwd)"
-          if [ -f uv.lock ]; then
-            uv sync --frozen
-          elif [ -f pyproject.toml ]; then
-            uv sync
-          else
-            echo "::notice::无 pyproject.toml / uv.lock——python 栈只做解释器断言"
-            exit 0
-          fi
-          run_tool() {
-            cmd="$1"; tool="${cmd%% *}"
-            if uv run --no-sync "$tool" --version >/dev/null 2>&1; then
-              echo "+ uv run $cmd"
-              uv run --no-sync $cmd
-            else
-              echo "::notice::venv 无 $tool——跳过：$cmd"
-            fi
-          }
-          if [ -n "$PY_FORMAT" ]; then run_tool "$PY_FORMAT"; fi
-          if [ -n "$PY_LINT" ]; then run_tool "$PY_LINT"; fi
-          if [ -n "$PY_TYPE" ]; then run_tool "$PY_TYPE"; fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: python-static
+          project-dir: ${{ inputs.python_project_path }}
+          format-command: ${{ inputs.python_format_command }}
+          lint-command: ${{ inputs.python_lint_command }}
+          type-command: ${{ inputs.python_type_command }}
 
       - name: Python 测试
         if: steps.stacks.outputs.python == 'true' && inputs.python_test_command != ''
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.python_project_path }}
-          PY_TEST: ${{ inputs.python_test_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          if [ ! -f uv.lock ] && [ ! -f pyproject.toml ]; then
-            echo "::notice::无 pyproject.toml / uv.lock——跳过 Python 测试"
-            exit 0
-          fi
-          tool="${PY_TEST%% *}"
-          if uv run --no-sync "$tool" --version >/dev/null 2>&1; then
-            echo "+ uv run $PY_TEST"
-            uv run --no-sync $PY_TEST
-          else
-            echo "::notice::venv 无 $tool——跳过：$PY_TEST"
-          fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: python-test
+          project-dir: ${{ inputs.python_project_path }}
+          test-command: ${{ inputs.python_test_command }}
 
       - name: Go 构建与 vet
         if: steps.stacks.outputs.go == 'true'
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.go_project_path }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          echo "go 栈目录：$(pwd)"
-          go build ./...
-          go vet ./...
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: go-build
+          project-dir: ${{ inputs.go_project_path }}
 
       - name: Go 规范检查（gofmt/golangci）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.go == 'true'
@@ -406,14 +286,11 @@ jobs:
 
       - name: Go 测试
         if: steps.stacks.outputs.go == 'true'
-        shell: bash
-        env:
-          PROJECT_DIR: ${{ inputs.go_project_path }}
-          GO_TEST_ARGS: ${{ inputs.go_test_args }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          go test ./... $GO_TEST_ARGS
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: go-test
+          project-dir: ${{ inputs.go_project_path }}
+          go-test-args: ${{ inputs.go_test_args }}
 
       - name: .NET 构建
         if: steps.stacks.outputs.dotnet == 'true'
@@ -428,43 +305,12 @@ jobs:
 
       - name: .NET 测试
         if: steps.stacks.outputs.dotnet == 'true' && (inputs.test_solution || inputs.test_projects != '')
-        shell: bash
-        env:
-          BUILD_CONFIG: ${{ inputs.build_config }}
-          TEST_SOLUTION_MODE: ${{ inputs.test_solution }}
-          TEST_SOLUTION: ${{ inputs.solution }}
-          TEST_PROJECTS: ${{ inputs.test_projects }}
-          TEST_FILTER: ${{ inputs.test_filter }}
-          RETRIES: ${{ inputs.test_retries }}
-        run: |
-          set -e
-          test_once() {
-            if [ -n "$TEST_FILTER" ]; then
-              dotnet test "$1" -c "$BUILD_CONFIG" --no-build --nologo --filter "$TEST_FILTER"
-            else
-              dotnet test "$1" -c "$BUILD_CONFIG" --no-build --nologo
-            fi
-          }
-          run_with_retry() {
-            target="$1"
-            n=0
-            until test_once "$target"; do
-              n=$((n+1))
-              if [ "$n" -gt "$RETRIES" ]; then
-                echo "::error::$target 重试 $RETRIES 次后仍红"
-                return 1
-              fi
-              echo "::warning::$target 第 $n 次失败，重试（吸收 runner 噪音）"
-            done
-          }
-          if [ "$TEST_SOLUTION_MODE" = "true" ]; then
-            [ -n "$TEST_SOLUTION" ] || { echo "::error::test_solution=true 需要 solution"; exit 1; }
-            run_with_retry "$TEST_SOLUTION"
-          else
-            fail=0
-            for proj in $TEST_PROJECTS; do
-              [ -e "$proj" ] || continue
-              run_with_retry "$proj" || fail=1
-            done
-            exit $fail
-          fi
+        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        with:
+          step: dotnet-test
+          solution: ${{ inputs.solution }}
+          build-config: ${{ inputs.build_config }}
+          test-solution: ${{ inputs.test_solution }}
+          test-projects: ${{ inputs.test_projects }}
+          test-filter: ${{ inputs.test_filter }}
+          test-retries: ${{ inputs.test_retries }}
