@@ -2,6 +2,7 @@
 name = "kernlab-app"
 version = "0.1.0"
 description = "<一句话定位>"
+license = { text = "MIT" }
 requires-python = ">=3.13"
 dependencies = []
 

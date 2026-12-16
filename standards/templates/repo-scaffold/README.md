@@ -12,6 +12,7 @@
 | `AGENTS.md` | 仓规则入口（门 + 地图），语言包已固定 |
 | `README.md` | 仓说明模板（定位、开发命令、规范入口） |
 | `CHANGELOG.md` | 版本段模板（e10 tag policy 读取） |
+| `LICENSE` | MIT（Copyright (c) 2026 kernlab.dev） |
 | `docs/rules/`、`docs/cases/` | 仓域规则与判例索引占位（e30 refs 模式入口） |
 | `.github/workflows/gate.yml` | 组织单入口；只改 v10 的 `stacks` |
 
@@ -30,6 +31,8 @@ cp -r standards/templates/repo-scaffold/dotnet/* <新仓>/
 | `python/` | uv + CPython 3.13 + ruff + mypy + pytest | `python -m kernlab_app` | `python` |
 | `go/` | Go 1.27 + gofmt + vet + race + golangci-lint | `go run ./cmd/app` | `go` |
 | `dotnet/` | .NET 8 SDK + Roslyn 分析器 + xUnit | `dotnet test KernLab.App.sln` | `dotnet` |
+
+`dotnet/` 额外含 `NuGet.config`：`<clear />` 后只保留 `nuget.org`，并用 `packageSourceMapping` 把全部包固定到该源；需要镜像/私有源时在该文件显式追加，禁止依赖用户级 NuGet 配置。
 
 ## 规则
 
