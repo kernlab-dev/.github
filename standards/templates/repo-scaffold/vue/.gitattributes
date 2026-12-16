@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.go text eol=lf
+*.cs text eol=lf
+*.sln text eol=lf
+*.ts text eol=lf
+*.vue text eol=lf
+*.css text eol=lf

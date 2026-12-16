@@ -37,6 +37,7 @@ docs-site/      公开文档站源（如启用）
 |---|---|
 | `package.json` | `engines`、`packageManager`、脚本约定 |
 | `pnpm-lock.yaml` | 锁文件，必须入库 |
+| `pnpm-workspace.yaml` | pnpm 12 设置入口；构建脚本白名单写 `allowBuilds`（`package.json` 的 `pnpm` 字段已不再读取） |
 | `tsconfig.json` + `tsconfig.base.json` | `strict`、路径别名、`noEmit` 检查 |
 | `eslint.config.js` | flat config，类型感知 |
 | `.prettierrc` | 格式基线 |
@@ -79,3 +80,7 @@ CI 走组织 `reusable-v10-ci.yml` 的 `stacks: node`；自建机使用 `toolcha
 | CMP-002/003 体量与职责 | 文件/SFC/函数阈值与 ESLint 映射（TS-101） |
 | TEST-001 分层 | 单元 / 组件 / e2e 分目录；组件测试按行为断言（TS-308） |
 | DOC-004 使用指南 | 组件文档与示例 |
+
+## 9. 仓脚手架
+
+[`standards/templates/repo-scaffold/vue/`](../../templates/repo-scaffold/vue/)：Vue 3 + Vite + TypeScript strict + pnpm 12 + Vitest，自包含通用根文件、`gate.yml`（`stacks: node`）与冒烟测试；复制到新仓根即可。测试目录策略固定为 `tests/`（TS-406），见脚手架 `docs/rules/testing.md`。
