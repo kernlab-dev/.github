@@ -1,7 +1,7 @@
 name: Gate
 
 # KernLab 单入口（本仓唯一 workflow）。规范：kernlab-dev/.github 的 CI-GATE.md。
-# 派生自 workflow-templates/gate.yml：节点/needs/显示名保持同步，仅 v10 stacks 为 Python 差异。
+# 派生自 workflow-templates/gate.yml：公共节点/needs/显示名保持同步，仅 v10 stacks 与按需启用的 r10/w10 不同。
 # 本仓为 Python 栈：v10 使用 stacks: python（format/lint/type/test 由组织 reusable/action 执行）。
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
 
   # ── 验证层 ──
   v10-ci:
-    name: v10-ci：完整门禁（Python format/lint/type/test）
+    name: v10-ci：完整门禁（build + 规范 + test）
     needs: [e10-policy, e20-triage, e30-standards]
     if: >-
       ${{ !cancelled() && needs.e10-policy.result == 'success' &&

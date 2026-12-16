@@ -40,6 +40,6 @@ cp -r standards/templates/repo-scaffold/vue/*    <新仓>/
 
 ## 规则
 
-- 通用根文件保持同源；`gate.yml` 只允许 v10 `stacks`/路径不同，节点、`needs`、显示名必须与 `workflow-templates/gate.yml` 一致。
+- 通用根文件保持同源；`gate.yml` 的公共节点（e10/e20/e30/v10/v30/m10）必须与 `workflow-templates/gate.yml` 的节点、`needs`、显示名一致，仅 v10 `stacks`/路径可按栈不同；r10/w10 按仓按需启用，启用时同步模板。
 - 新语言脚手架必须同时给出门禁命令、`AGENTS.md` 硬门槛表与可运行冒烟。
 - 模板不得引入组织标准之外的工具链；版本钉定，禁止 `latest`。
