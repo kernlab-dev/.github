@@ -1,6 +1,6 @@
 name: Gate
 
-# KernLab 家族单入口（每仓唯一 workflow）：规范见组织 CI-GATE.md
+# KernLab 组织单入口（每仓唯一 workflow）：规范见组织 CI-GATE.md
 # 本文件是纯接线：入口层继承组织 reusable；缺省 v10 适配简单仓（tests/*/*.csproj 顺序跑）。
 # 扩展/重线/发布/文档站节点按需启用（见末尾注释块与 CI-GATE §7 节点契约）。
 

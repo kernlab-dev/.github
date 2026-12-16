@@ -35,17 +35,16 @@
 
 缺第 1/2 项时，`advisory` 只报 notice/warning，**不等于规则已生效**；`enforce` 下缺配置直接红，CI 不会替仓库生成配置。
 
-## 2. 阶段与顺序
+## 2. 执行顺序
 
-v10 现有栈步骤之后追加：
-
-1. checkout 中央工具仓（sparse：`standards/tools`）；
-2. 契约校验 + 体量度量（`ci-standards.py`）；
-3. Node 规范门：`prettier --check` → `eslint` → `tsc --noEmit`；
-4. Go 规范门：`gofmt -l` → `golangci-lint run`（已预装时）；
-5. .NET 规范门：`dotnet format --verify-no-changes`。
-
-Python 的 format/lint/type 已由 v10 现有步骤执行，本阶段不重复。
+1. **所有栈之前**：checkout 中央工具仓 → 契约校验 + 体量度量（纯文件扫描，不依赖栈工具链）。
+2. **每栈内部**：安装/还原 → 构建 → 规范门 → 测试；跨栈顺序仍为 `node → python → go → dotnet`。
+   - Node：install → build → `prettier` / `eslint` / `tsc` → test
+   - Python：`uv sync` → format → lint → type → test
+   - Go：build → vet → `gofmt` / `golangci-lint` → test
+   - legacy UI：`npm ci` → build → Node 规范门
+   - .NET：build → `dotnet format --verify-no-changes` → test
+3. `enforce` 下规范门失败会阻断该栈测试；`advisory` 只报告并继续执行测试。
 
 ## 3. 模式
 

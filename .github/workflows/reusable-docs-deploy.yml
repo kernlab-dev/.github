@@ -1,6 +1,6 @@
 name: docs-deploy-reusable
 
-# 家族共享文档站发布管线（workflow_call——各仓只留触发桩，逻辑单源收口于此）。
+# 组织共享文档站发布管线（workflow_call——各仓只留触发桩，逻辑单源收口于此）。
 # 链路：Release 构建（取 dll 旁 XML 注释）→ docfx metadata/build → artifact(docs-site)
 # → 触发 kernlab-dev/kernlab-docs 聚合 → Cloudflare Pages → docs.kernlab.dev/<product>/
 # 本管线不跑测试——代码质量门在 CI（reusable-ci）/发布线（reusable-release），

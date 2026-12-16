@@ -149,6 +149,17 @@
 
 执行顺序固定：`node → python → go → dotnet`。`node` 前置是硬约束（卫星 UI 构建产物在 .NET 构建期内嵌）；`stacks` 只表达集合，不表达顺序。
 
+每栈内部阶段固定：**安装/还原 → 构建 → 规范门 → 测试**；Python 为 `sync → format → lint → type → test`。规范工具 checkout 与契约/体量在所有栈之前执行，legacy UI 在 dotnet 构建前完成 `npm ci → build → Node 规范门`。
+
+```
+规范工具 + 契约/体量
+node:    install → build → format/lint/type → test
+python:  sync → format → lint → type → test
+go:      build → vet → gofmt/golangci → test
+legacy:  npm ci → build → format/lint/type
+dotnet:  build → dotnet format → test
+```
+
 #### 7.3.2 dotnet 栈
 
 | 输入 | 缺省 |
@@ -207,7 +218,7 @@
 | `standards_ref` | `main` | 中央工具仓 checkout ref |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：中央工具 checkout（sparse `standards/tools`）→ 配置契约 + 体量度量 → node 规范门 → go 规范门 → dotnet 规范门。
+执行顺序：中央工具 checkout（sparse `standards/tools`）+ 契约/体量（所有栈之前）→ Node 规范门（build 后、test 前）→ Go 规范门（build/vet 后、test 前）→ .NET 规范门（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范门失败会阻断该栈测试；advisory 只报告并继续。
 
 - 契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。
 - Go 命名与体量依赖 runner 预装的 `golangci-lint`；未预装时 `advisory` 记 notice，`enforce` 红。
@@ -251,11 +262,11 @@
 
 内部阶段串行：`build`（可选全量构建/测试）→ `pack`（`IsPackable=true` 扫描或显式清单）→ `publish`（NuGet，OIDC 或 API key）。
 关键输入：`run_tests`、`solution`、`test_projects`、`skip_pack`、`skip_publish`、`pack_projects`、`pack_root`、`dotnet_build`、`dotnet_publish`。
-OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
+publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格式与前缀由 e10 校验），不只依赖 gate 条件；OIDC 依赖 caller 顶层 `id-token: write`（INV-7）。
 
 ### 7.10 `w10-docs-deploy`
 
-双守卫内建：①`product` / `project_paths` 未配置 → 恒成功空转；②`push main` 无文档路径 → 显式跳过。
+运行守卫以 step output `run` 控制后续步骤：`product`/`project_paths` 未配置 → 恒成功空转；`push main` 无文档路径 → 空转。禁止用 step 级 `exit 0` 当跳过——那只结束当前 step，后续 DocFX 仍会执行。
 有文档变更时：Release 构建 → DocFX metadata/build → artifact → 触发 `kernlab-docs` 聚合（`DOCS_SYNC_TOKEN` 未配则末步显式跳过）。
 
 ### 7.11 `o10-nuget-unlist`

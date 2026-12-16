@@ -1,6 +1,6 @@
 name: release-reusable
 
-# 家族共享发布管线（workflow_call——各仓只留调用桩，逻辑单源收口于此）。
+# 组织共享发布管线（workflow_call——各仓只留调用桩，逻辑单源收口于此）。
 # 发布门（唯一）：仅 tag 推送（github.event_name == 'push'）才发布——
 # dispatch 空跑只 build/pack/上传 artifact（判例：步骤级 exit 0 不结束 job，旧门因此实发过 nuget）。
 # NuGet Trusted Publishing 登记：OIDC 声明绑定 caller 仓（owner=kernlab-dev / repository=<caller> /
@@ -45,7 +45,7 @@ on:
         required: false
         default: false
       skip_publish:
-        description: '发布腿留在各仓自己的 release.yml 时置 true（nuget Trusted Publishing 的 OIDC 绑定 caller workflow——reusable 载体仓身份必 401，家族纪律 §8）'
+        description: '发布腿留在各仓自己的 release.yml 时置 true（nuget Trusted Publishing 的 OIDC 绑定 caller workflow——reusable 载体仓身份必 401，组织纪律 §8）'
         type: boolean
         required: false
         default: false

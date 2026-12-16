@@ -1,7 +1,7 @@
 name: v50-standards
 
 # 规范自检（workflow_call）：规则编号登记、规范册结构、禁叙事与链接可达。
-# 规范：CI-GATE.md §7.10。
+# 规范：CI-GATE.md §7.8。
 # 两种模式：
 #   corpus——调用仓含 standards/（规则正典仓）：跑 standards-check 全量校验；
 #   refs  ——调用仓含 docs/rules/（产品仓）：校验本地规则编号均在 registry.json 登记。
