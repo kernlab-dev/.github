@@ -3,7 +3,7 @@ description: v10 多栈执行步骤（脚本单源，YAML 只做接线）
 
 inputs:
   step:
-    description: 'stack-parse | preflight | aot | node-build | node-test | python-static | python-test | go-build | go-test | dotnet-test'
+    description: 'stack-parse | preflight | aot | node-build | node-test | python-sync | python-test | go-build | go-test | dotnet-test'
     required: true
   stacks:
     default: 'dotnet'
@@ -28,12 +28,6 @@ inputs:
   build-command:
     default: ''
   test-command:
-    default: ''
-  format-command:
-    default: ''
-  lint-command:
-    default: ''
-  type-command:
     default: ''
   go-test-args:
     default: ''
@@ -80,9 +74,6 @@ runs:
         NODE_BUILD: ${{ inputs.build-command }}
         NODE_TEST: ${{ inputs.test-command }}
         PY_TEST: ${{ inputs.test-command }}
-        PY_FORMAT: ${{ inputs.format-command }}
-        PY_LINT: ${{ inputs.lint-command }}
-        PY_TYPE: ${{ inputs.type-command }}
         GO_TEST_ARGS: ${{ inputs.go-test-args }}
         SOLUTION: ${{ inputs.solution }}
         BUILD_CONFIG: ${{ inputs.build-config }}

@@ -1,0 +1,37 @@
+name: python-standards
+description: Python 规范检查（ruff format / ruff lint / mypy）
+
+inputs:
+  mode:
+    description: 'off | advisory | enforce'
+    required: false
+    default: 'advisory'
+  project-dir:
+    description: 'python 工程目录'
+    required: false
+    default: ''
+  format-command:
+    description: '格式检查命令'
+    required: false
+    default: 'ruff format --check .'
+  lint-command:
+    description: 'lint 命令'
+    required: false
+    default: 'ruff check .'
+  type-command:
+    description: '类型检查命令'
+    required: false
+    default: 'mypy src'
+
+runs:
+  using: composite
+  steps:
+    - name: Python 规范检查
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        PROJECT_DIR: ${{ inputs.project-dir }}
+        PY_FORMAT: ${{ inputs.format-command }}
+        PY_LINT: ${{ inputs.lint-command }}
+        PY_TYPE: ${{ inputs.type-command }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/check.sh"

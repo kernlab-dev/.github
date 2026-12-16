@@ -262,7 +262,7 @@ dotnet:  build → dotnet format → test
 | `standards_baseline` | `docs/rules/size-baseline.json` | 体量基线；不存在 = 零基线 |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：composite action `standards-contract`（action 包内调用 `ci-standards.py`，无二次 checkout）+ 契约/体量（所有栈之前）→ Node 规范检查（build 后、test 前）→ Go 规范检查（build/vet 后、test 前）→ .NET 规范检查（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范检查失败会阻断该栈测试；advisory 只报告并继续。
+执行顺序：composite action `standards-contract`（action 包内调用 `ci-standards.py`，无二次 checkout）+ 契约/体量（所有栈之前）→ Node 规范检查（build 后、test 前）→ Go 规范检查（build/vet 后、test 前）→ .NET 规范检查（build 后、test 前）；Python 为同步依赖 → `python-standards` action（format/lint/type）→ pytest。enforce 下规范检查失败会阻断该栈测试；advisory 只报告并继续。
 
 - 契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。
 - Go 命名与体量依赖 runner 预装的 `golangci-lint`；未预装时 `advisory` 记 notice，`enforce` 红。
