@@ -55,6 +55,9 @@
 | 触发 | `push: branches [main], tags ['v*']`；`pull_request: branches [main, dev]`；`schedule`（仓按需）；`workflow_dispatch` |
 | 并发组 | `gate-${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: true` |
 | 权限 | `contents: read`、`id-token: write` |
+| job 键 | 必须等于节点码（`e10-policy` / `v10-ci` / …） |
+| job 显示名 | SHOULD `<节点码>：<中文职责>`（如 `v10-ci：完整门禁`），日志可直接定位节点 |
+| 脚本 | `gate.yml` 不得含 `run:`；逻辑只在 reusable 或 composite action |
 | 节点 | `e10-policy`、`e20-triage` 恒在；`e30-standards`、`v10-ci`、`v30-docs`、`m10-docs-merge` 为缺省接线；`v20-extension`、`v40-heavy` 按需启用；`r10-release`、`w10-docs-deploy` 自带触发自守卫 |
 | 模板 | `workflow-templates/gate.yml`（新建仓从 Actions 页实例化） |
 
