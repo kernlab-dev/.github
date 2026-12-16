@@ -163,14 +163,14 @@ jobs:
 
       - name: 栈解析
         id: stacks
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: stack-parse
           stacks: ${{ inputs.stacks }}
 
       - name: 工具链预检（preinstalled）
         if: inputs.toolchain_mode == 'preinstalled'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: preflight
           get-dotnet: ${{ steps.stacks.outputs.dotnet }}
@@ -210,14 +210,14 @@ jobs:
 
       - name: 安装 NativeAOT 工具链
         if: inputs.install_aot_toolchain && runner.os == 'Linux'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: aot
           toolchain-mode: ${{ inputs.toolchain_mode }}
 
       - name: 规范契约与体量（advisory/enforce）
         if: inputs.standards_mode != 'off'
-        uses: kernlab-dev/.github/.github/actions/standards-contract@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/standards-contract@main
         with:
           mode: ${{ inputs.standards_mode }}
           stacks: ${{ inputs.stacks }}
@@ -228,7 +228,7 @@ jobs:
 
       - name: Node 安装与构建
         if: steps.stacks.outputs.node == 'true'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: node-build
           project-dir: ${{ inputs.node_project_path }}
@@ -236,7 +236,7 @@ jobs:
 
       - name: Node 规范检查（format/lint/type）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.node == 'true'
-        uses: kernlab-dev/.github/.github/actions/node-standards@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/node-standards@main
         with:
           mode: ${{ inputs.standards_mode }}
           project-dir: ${{ inputs.node_project_path }}
@@ -246,7 +246,7 @@ jobs:
 
       - name: Node 测试
         if: steps.stacks.outputs.node == 'true' && inputs.node_test_command != ''
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: node-test
           project-dir: ${{ inputs.node_project_path }}
@@ -254,7 +254,7 @@ jobs:
 
       - name: Python 同步与规范检查
         if: steps.stacks.outputs.python == 'true'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: python-static
           project-dir: ${{ inputs.python_project_path }}
@@ -264,7 +264,7 @@ jobs:
 
       - name: Python 测试
         if: steps.stacks.outputs.python == 'true' && inputs.python_test_command != ''
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: python-test
           project-dir: ${{ inputs.python_project_path }}
@@ -272,21 +272,21 @@ jobs:
 
       - name: Go 构建与 vet
         if: steps.stacks.outputs.go == 'true'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: go-build
           project-dir: ${{ inputs.go_project_path }}
 
       - name: Go 规范检查（gofmt/golangci）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.go == 'true'
-        uses: kernlab-dev/.github/.github/actions/go-standards@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/go-standards@main
         with:
           mode: ${{ inputs.standards_mode }}
           project-dir: ${{ inputs.go_project_path }}
 
       - name: Go 测试
         if: steps.stacks.outputs.go == 'true'
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: go-test
           project-dir: ${{ inputs.go_project_path }}
@@ -298,14 +298,14 @@ jobs:
 
       - name: .NET 规范检查（format）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.dotnet == 'true'
-        uses: kernlab-dev/.github/.github/actions/dotnet-standards@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/dotnet-standards@main
         with:
           mode: ${{ inputs.standards_mode }}
           solution: ${{ inputs.solution }}
 
       - name: .NET 测试
         if: steps.stacks.outputs.dotnet == 'true' && (inputs.test_solution || inputs.test_projects != '')
-        uses: kernlab-dev/.github/.github/actions/v10-step@feat/v10-standard-node
+        uses: kernlab-dev/.github/.github/actions/v10-step@main
         with:
           step: dotnet-test
           solution: ${{ inputs.solution }}
