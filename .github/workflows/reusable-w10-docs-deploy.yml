@@ -59,7 +59,7 @@ jobs:
           elif ! git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null; then
             echo "基线不可取——按有文档变更处理"
             run=true
-          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" \
+          elif git -c core.quotePath=false diff --name-only "$BEFORE" "$GITHUB_SHA" \
               | grep -Eq '^(docs-site/|src/.*/docs/|src/.*/COORDINATION\.md$|[^/]*\.md$|toc\.yml$|docs/)'; then
             echo "检测到文档路径——继续文档站发布"
             run=true

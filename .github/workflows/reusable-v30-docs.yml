@@ -29,7 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin "$BASE"
-          changed=$(git diff --name-only --diff-filter=ACM "origin/${BASE}...${HEAD_SHA}" \
+          # core.quotePath=false：中文/非 ASCII 路径默认被 git 转义加引号，会漏检对应 md。
+          changed=$(git -c core.quotePath=false diff --name-only --diff-filter=ACM "origin/${BASE}...${HEAD_SHA}" \
             | grep -E '\.(md|mdx)$' || true)
           if [ -z "$changed" ]; then
             echo "无新增/修改的 md/mdx（纯删除或非文本 docs 件）——链接检查按口径跳过"
