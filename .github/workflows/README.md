@@ -53,6 +53,8 @@
 
 迁移步骤见 CI-GATE 附录 A；`dev` 迁移完成的仓在发布到 `main` 后删除旧入口文件，并把本表 `main` 列改为「已迁移」。
 
+**标准门迁移**：入口模板已切 `e30-standards`；产品仓 `dev` gate 历史上未接 `v50`，需按组织迁移 PR 补 `e30` 并把 `v10`/`m10` 的 `needs` 指向前置。迁移完成前，产品仓代码规范阶段仍随 v10 执行，但规范语料自检不运行。
+
 ## 4. 旧名退役步骤（统一 `dev→main` 后执行）
 
 1. 全仓扫描 4 个旧名（含 `dev` 与 `main`）：`reusable-ci.yml@`、`reusable-release.yml@`、`reusable-policy-check.yml@`、`reusable-docs-deploy.yml@`。
