@@ -334,6 +334,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 | `gate.yml` | 合并前必须 `workflow_dispatch` 冒烟（至少 PR + tag 两类事件）；本地先过 actionlint。单文件形态下语法错误波及全事件（含发布） |
 | reusable | 先在 `ci-gate-lab` 以分支引用冒烟全部受影响路径，再提 PR；合并后**通过中央 reusable 执行**的仓无需改动即生效，完全自写的 v10 槽位不继承 |
 | 模板与文档 | 本仓 `.github` 为规则正典仓：纯文档改动可直推 `main`（BRANCHING §1.5）；触碰 workflow 走 PR |
+| 正典仓 main 保护 | classic protection：必须 PR + `规范自检 / standards` 必过；禁 force push/删除；管理员保留直推例外（BRANCHING §1.5）。组织级 rulesets 需 GitHub Team，Free 不可用 |
 | 修订记录 | 由 git 历史承载；本规范不写变更日志、不嵌日期 |
 
 ## 附录 A 仓接入清单
