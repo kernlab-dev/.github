@@ -1,0 +1,60 @@
+name: standards-contract
+description: 代码规范契约与体量（从 action 包内调用 standards/tools/ci-standards.py，无需二次 checkout）
+
+inputs:
+  mode:
+    description: 'off | advisory | enforce'
+    required: false
+    default: 'advisory'
+  stacks:
+    description: '逗号分隔的栈集合'
+    required: false
+    default: 'dotnet'
+  baseline:
+    description: '体量基线路径（相对调用仓根）'
+    required: false
+    default: 'docs/rules/size-baseline.json'
+  node-dir:
+    description: 'node 工程目录'
+    required: false
+    default: ''
+  python-dir:
+    description: 'python 工程目录'
+    required: false
+    default: ''
+  go-dir:
+    description: 'go 工程目录'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: 契约与体量
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        STACKS: ${{ inputs.stacks }}
+        BASELINE: ${{ inputs.baseline }}
+        NODE_DIR: ${{ inputs.node-dir }}
+        PYTHON_DIR: ${{ inputs.python-dir }}
+        GO_DIR: ${{ inputs.go-dir }}
+      run: |
+        set -e
+        ACTION_PATH="${GITHUB_ACTION_PATH//\\//}"
+        SCRIPT="$ACTION_PATH/../../../standards/tools/ci-standards.py"
+        if [ ! -f "$SCRIPT" ]; then
+          echo "::error::composite action 包内缺少 standards/tools/ci-standards.py（$SCRIPT）"
+          exit 1
+        fi
+        if command -v python3 >/dev/null 2>&1 && python3 -c 'pass' >/dev/null 2>&1; then
+          PY=python3
+        elif command -v python >/dev/null 2>&1; then
+          PY=python
+        else
+          echo "::error::standards 阶段需要 python3/python"
+          exit 1
+        fi
+        "$PY" "$SCRIPT" \
+          --mode "$MODE" --stacks "$STACKS" --baseline "$BASELINE" --root "$GITHUB_WORKSPACE" \
+          --node-dir "$NODE_DIR" --python-dir "$PYTHON_DIR" --go-dir "$GO_DIR"

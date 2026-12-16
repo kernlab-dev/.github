@@ -9,7 +9,8 @@ name: v10-ci
 #      作业内只断言不安装（CI-GATE INV-9；中国网络下 setup 下载随机卡死的历史根因）。
 #
 # 栈：stacks 逗号分隔（dotnet / node / python / go），缺省 dotnet。
-# 执行顺序固定 node → python → go → dotnet——node 前置是硬约束（卫星 UI 资产内嵌进 .NET 构建）。
+# 执行顺序固定 node → python → go → dotnet——node 前置是前端产物内嵌进 .NET 构建的依赖，不代表从属。
+# 前端（Vue/React）按 Node 栈配置，不设独立输入。
 # 简单仓零参数；多栈仓给 stacks + 各栈路径；整体不合群换本仓槽位 v10-ci.yml。
 
 on:
@@ -67,18 +68,6 @@ on:
         description: 'NativeAOT 工具链（setup 模式 apt 安装；preinstalled 模式断言 clang/zlib）'
         type: boolean
         default: false
-      ui_project_path:
-        description: 'legacy：卫星 UI 工程路径（dotnet 构建前 npm 构建；新仓用 stacks=node,dotnet）'
-        type: string
-        default: ''
-      ui_node_version:
-        description: 'legacy：UI 预构建 Node 版本'
-        type: string
-        default: '20'
-      ui_build_command:
-        description: 'legacy：npm 构建命令（npm -C <ui_project_path> 后执行）'
-        type: string
-        default: 'run build'
       node_project_path:
         description: 'node 栈：工程目录（空 = 仓根）'
         type: string
@@ -143,10 +132,6 @@ on:
         description: '体量基线路径（相对仓库根；不存在=零基线）'
         type: string
         default: 'docs/rules/size-baseline.json'
-      standards_ref:
-        description: '中央规范工具仓的 checkout ref（与 gate 的 reusable 引用保持一致）'
-        type: string
-        default: 'main'
       node_format_command:
         description: 'node 规范门：格式检查命令（经包管理器 exec）'
         type: string
@@ -204,7 +189,6 @@ jobs:
           GET_NODE: ${{ steps.stacks.outputs.node }}
           GET_PYTHON: ${{ steps.stacks.outputs.python }}
           GET_GO: ${{ steps.stacks.outputs.go }}
-          UI_PATH: ${{ inputs.ui_project_path }}
           NODE_WANT: ${{ inputs.node_version }}
           GO_WANT: ${{ inputs.go_version }}
           PY_WANT: ${{ inputs.python_version }}
@@ -216,7 +200,7 @@ jobs:
             need dotnet '.NET SDK'
             dotnet --list-sdks 2>/dev/null | head -3 || true
           fi
-          if [ "$GET_NODE" = "true" ] || [ -n "$UI_PATH" ]; then
+          if [ "$GET_NODE" = "true" ]; then
             need node 'Node.js'; need npm 'npm'
             if command -v node >/dev/null 2>&1; then
               got=$(node --version | sed 's/^v//' | cut -d. -f1)
@@ -244,26 +228,26 @@ jobs:
           fi
           echo "工具链就绪：$(dotnet --version 2>/dev/null || true) | $(node --version 2>/dev/null || true) | $(uv --version 2>/dev/null || true) | $(go env GOVERSION 2>/dev/null || true)"
 
-      - name: Setup .NET
+      - name: 安装 .NET SDK
         if: steps.stacks.outputs.dotnet == 'true' && inputs.toolchain_mode == 'setup' && inputs.use_setup_dotnet
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '${{ inputs.dotnet_version }}'
 
-      - name: Setup Node（node 栈）
+      - name: 安装 Node
         if: steps.stacks.outputs.node == 'true' && inputs.toolchain_mode == 'setup'
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '${{ inputs.node_version }}'
 
-      - name: Setup uv（python 栈）
+      - name: 安装 uv
         if: steps.stacks.outputs.python == 'true' && inputs.toolchain_mode == 'setup'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '${{ inputs.uv_version }}'
           enable-cache: true
 
-      - name: Setup Go（go 栈）
+      - name: 安装 Go
         if: steps.stacks.outputs.go == 'true' && inputs.toolchain_mode == 'setup'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -271,7 +255,7 @@ jobs:
           cache: true
           cache-dependency-path: '**/go.sum'
 
-      - name: NativeAOT 工具链
+      - name: 安装 NativeAOT 工具链
         if: inputs.install_aot_toolchain && runner.os == 'Linux'
         shell: bash
         env:
@@ -288,48 +272,16 @@ jobs:
           fi
 
       # ---- 代码规范：工具与契约（所有栈之前执行，纯文件扫描） ----
-      - name: Checkout 规范检测工具（中央单源）
-        if: inputs.standards_mode != 'off'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: kernlab-dev/.github
-          ref: ${{ inputs.standards_ref }}
-          path: .ci-standards
-          persist-credentials: false
-          sparse-checkout: |
-            standards/tools
-
       - name: 规范契约与体量（advisory/enforce）
         if: inputs.standards_mode != 'off'
-        shell: bash
-        env:
-          MODE: ${{ inputs.standards_mode }}
-          STACKS: ${{ inputs.stacks }}
-          BASELINE: ${{ inputs.standards_baseline }}
-          NODE_DIR: ${{ inputs.node_project_path }}
-          PYTHON_DIR: ${{ inputs.python_project_path }}
-          GO_DIR: ${{ inputs.go_project_path }}
-          UI_PATH: ${{ inputs.ui_project_path }}
-        run: |
-          set -e
-          if command -v python3 >/dev/null 2>&1 && python3 -c 'pass' >/dev/null 2>&1; then
-            PY=python3
-          elif command -v python >/dev/null 2>&1; then
-            PY=python
-          else
-            echo "::error::standards 阶段需要 python3/python"
-            exit 1
-          fi
-          STACKS_IN="$STACKS"
-          if [ -n "$UI_PATH" ]; then
-            case ",$STACKS_IN," in
-              *,node,*) ;;
-              *) STACKS_IN="$STACKS_IN,node"; NODE_DIR="$UI_PATH" ;;
-            esac
-          fi
-          "$PY" .ci-standards/standards/tools/ci-standards.py \
-            --mode "$MODE" --stacks "$STACKS_IN" --baseline "$BASELINE" --root "$PWD" \
-            --node-dir "$NODE_DIR" --python-dir "$PYTHON_DIR" --go-dir "$GO_DIR"
+        uses: kernlab-dev/.github/.github/actions/standards-contract@feat/v10-standard-node
+        with:
+          mode: ${{ inputs.standards_mode }}
+          stacks: ${{ inputs.stacks }}
+          baseline: ${{ inputs.standards_baseline }}
+          node-dir: ${{ inputs.node_project_path }}
+          python-dir: ${{ inputs.python_project_path }}
+          go-dir: ${{ inputs.go_project_path }}
 
       - name: Node 安装与构建
         if: steps.stacks.outputs.node == 'true'
@@ -357,7 +309,7 @@ jobs:
             $NODE_BUILD
           fi
 
-      - name: Node 规范门（format/lint/type）
+      - name: Node 规范检查（format/lint/type）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.node == 'true'
         shell: bash
         env:
@@ -410,7 +362,7 @@ jobs:
           echo "+ $NODE_TEST"
           $NODE_TEST
 
-      - name: Python 同步、静态检查与测试
+      - name: Python 同步与规范检查
         if: steps.stacks.outputs.python == 'true'
         shell: bash
         env:
@@ -418,7 +370,6 @@ jobs:
           PY_FORMAT: ${{ inputs.python_format_command }}
           PY_LINT: ${{ inputs.python_lint_command }}
           PY_TYPE: ${{ inputs.python_type_command }}
-          PY_TEST: ${{ inputs.python_test_command }}
         run: |
           set -e
           if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
@@ -443,9 +394,29 @@ jobs:
           if [ -n "$PY_FORMAT" ]; then run_tool "$PY_FORMAT"; fi
           if [ -n "$PY_LINT" ]; then run_tool "$PY_LINT"; fi
           if [ -n "$PY_TYPE" ]; then run_tool "$PY_TYPE"; fi
-          if [ -n "$PY_TEST" ]; then run_tool "$PY_TEST"; fi
 
-      - name: Go 构建与静态检查
+      - name: Python 测试
+        if: steps.stacks.outputs.python == 'true' && inputs.python_test_command != ''
+        shell: bash
+        env:
+          PROJECT_DIR: ${{ inputs.python_project_path }}
+          PY_TEST: ${{ inputs.python_test_command }}
+        run: |
+          set -e
+          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
+          if [ ! -f uv.lock ] && [ ! -f pyproject.toml ]; then
+            echo "::notice::无 pyproject.toml / uv.lock——跳过 Python 测试"
+            exit 0
+          fi
+          tool="${PY_TEST%% *}"
+          if uv run --no-sync "$tool" --version >/dev/null 2>&1; then
+            echo "+ uv run $PY_TEST"
+            uv run --no-sync $PY_TEST
+          else
+            echo "::notice::venv 无 $tool——跳过：$PY_TEST"
+          fi
+
+      - name: Go 构建与规范检查
         if: steps.stacks.outputs.go == 'true'
         shell: bash
         env:
@@ -497,60 +468,11 @@ jobs:
           if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
           go test ./... $GO_TEST_ARGS
 
-      - name: UI 预构建（legacy——stacks 已含 node 时不要同时配置）
-        if: inputs.ui_project_path != ''
-        shell: bash
-        run: |
-          set -e
-          npm -C ${{ inputs.ui_project_path }} ci
-          npm -C ${{ inputs.ui_project_path }} ${{ inputs.ui_build_command }}
-
-      - name: Node 规范门（legacy UI）
-        if: inputs.ui_project_path != '' && steps.stacks.outputs.node != 'true' && inputs.standards_mode != 'off'
-        shell: bash
-        env:
-          MODE: ${{ inputs.standards_mode }}
-          PROJECT_DIR: ${{ inputs.ui_project_path }}
-          NODE_FORMAT: ${{ inputs.node_format_command }}
-          NODE_LINT: ${{ inputs.node_lint_command }}
-          NODE_TYPE: ${{ inputs.node_type_command }}
-        run: |
-          set -e
-          if [ -n "$PROJECT_DIR" ]; then cd "$PROJECT_DIR"; fi
-          if [ -f pnpm-lock.yaml ]; then RUN="pnpm exec"
-          elif [ -f yarn.lock ]; then RUN="yarn"
-          elif [ -f package-lock.json ]; then RUN="npx --no-install"
-          else RUN="npm exec --"; fi
-          fail=0
-          run_gate() {
-            label="$1"; cmd="$2"; tool="${cmd%% *}"
-            if ! $RUN "$tool" --version >/dev/null 2>&1; then
-              if [ "$MODE" = "enforce" ]; then
-                echo "::error::node 规范门缺工具：$label（$tool）"
-                return 1
-              fi
-              echo "::notice::node 规范门缺工具：$label（$tool），advisory 跳过"
-              return 0
-            fi
-            echo "+ $RUN $cmd"
-            if $RUN $cmd; then return 0; fi
-            if [ "$MODE" = "enforce" ]; then
-              echo "::error::node 规范门失败：$label"
-              return 1
-            fi
-            echo "::warning::node 规范门失败：$label（advisory）"
-            return 0
-          }
-          [ -n "$NODE_FORMAT" ] && { run_gate "format" "$NODE_FORMAT" || fail=1; }
-          [ -n "$NODE_LINT" ] && { run_gate "lint" "$NODE_LINT" || fail=1; }
-          [ -n "$NODE_TYPE" ] && { run_gate "type" "$NODE_TYPE" || fail=1; }
-          exit $fail
-
-      - name: Build（dotnet）
+      - name: .NET 构建
         if: steps.stacks.outputs.dotnet == 'true'
         run: dotnet build ${{ inputs.solution }} -c ${{ inputs.build_config }} --nologo -v q
 
-      - name: .NET 规范门（dotnet format）
+      - name: .NET 规范检查（format）
         if: inputs.standards_mode != 'off' && steps.stacks.outputs.dotnet == 'true'
         shell: bash
         env:
@@ -569,7 +491,7 @@ jobs:
           echo "::warning::.NET 规范门失败：dotnet format --verify-no-changes（advisory）"
           exit 0
 
-      - name: Test（dotnet——solution 一次成型 / 逐工程，均支持重试与过滤）
+      - name: .NET 测试
         if: steps.stacks.outputs.dotnet == 'true' && (inputs.test_solution || inputs.test_projects != '')
         shell: bash
         env:

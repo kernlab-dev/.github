@@ -178,16 +178,15 @@
 | `stacks` | `dotnet` | 逗号分隔的栈集合：`dotnet` / `node` / `python` / `go`。未知值 → 红 |
 | `toolchain_mode` | `setup` | `setup` = 托管机，用 setup-* 动作下载并缓存；`preinstalled` = 自建机，只断言不下载（INV-9） |
 
-执行顺序固定：`node → python → go → dotnet`。`node` 前置是硬约束（卫星 UI 构建产物在 .NET 构建期内嵌）；`stacks` 只表达集合，不表达顺序。
+执行顺序固定：`node → python → go → dotnet`。`node` 前置是前端构建产物在 .NET 构建期内嵌的依赖，不代表 Node 从属于 .NET；`stacks` 只表达集合，不表达顺序。
 
-每栈内部阶段固定：**安装/还原 → 构建 → 规范门 → 测试**；Python 为 `sync → format → lint → type → test`。规范工具 checkout 与契约/体量在所有栈之前执行，legacy UI 在 dotnet 构建前完成 `npm ci → build → Node 规范门`。
+每栈内部阶段固定：**安装/还原 → 构建 → 规范门 → 测试**；Python 为 `sync → format → lint → type → test`。规范工具 checkout 与契约/体量在所有栈之前执行。前端（Vue/React）不设独立输入，按 Node 栈执行；Node 前置于 .NET 是因为前端产物在 .NET 构建期内嵌，不代表 Node 从属于 .NET。
 
 ```
 规范工具 + 契约/体量
 node:    install → build → format/lint/type → test
 python:  sync → format → lint → type → test
 go:      build → vet → gofmt/golangci → test
-legacy:  npm ci → build → format/lint/type
 dotnet:  build → dotnet format → test
 ```
 
@@ -246,20 +245,15 @@ dotnet:  build → dotnet format → test
 |---|---|---|
 | `standards_mode` | `advisory` | `off` 关闭；`advisory` 只报告；`enforce` 违规即红 |
 | `standards_baseline` | `docs/rules/size-baseline.json` | 体量基线；不存在 = 零基线 |
-| `standards_ref` | `main` | 中央工具仓 checkout ref |
 | `node_format_command` / `node_lint_command` / `node_type_command` | `prettier --check .` / `eslint .` / `tsc --noEmit` | node 规范门命令（经包管理器 exec） |
 
-执行顺序：中央工具 checkout（sparse `standards/tools`）+ 契约/体量（所有栈之前）→ Node 规范门（build 后、test 前）→ Go 规范门（build/vet 后、test 前）→ .NET 规范门（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范门失败会阻断该栈测试；advisory 只报告并继续。
+执行顺序：composite action `standards-contract`（action 包内调用 `ci-standards.py`，无二次 checkout）+ 契约/体量（所有栈之前）→ Node 规范检查（build 后、test 前）→ Go 规范检查（build/vet 后、test 前）→ .NET 规范检查（build 后、test 前）；Python 的 format/lint/type 在自身步骤内、pytest 前。enforce 下规范检查失败会阻断该栈测试；advisory 只报告并继续。
 
 - 契约只校验仓库配置是否包含规定规则，不覆盖仓库配置；缺配置或工具在 `advisory` 下输出 notice/warning，在 `enforce` 下为红。
 - Go 命名与体量依赖 runner 预装的 `golangci-lint`；未预装时 `advisory` 记 notice，`enforce` 红。
 - 阈值、豁免与基线格式见 `standards/ci/README.md`；`standards_mode=off` 时本阶段全部跳过。
 - 覆盖范围只限通过 `reusable-v10-ci.yml` 执行的仓（直接引用或槽位转调）；完全自写的 v10 槽位不继承。
 - 本阶段按 Linux runner 设计；Windows 腿需仓槽位自行接入。
-
-#### 7.4.7 卫星 UI 兼容形态（legacy）
-
-`ui_project_path` / `ui_node_version` / `ui_build_command` 保留原语义（dotnet 构建前 `npm -C <path> ci && npm -C <path> run build`），供未迁移仓使用；新仓一律用 `stacks: 'node,dotnet'`。二者不得并用。
 
 ### 7.5 `v20-extension`
 
@@ -317,7 +311,7 @@ publish job 自身锁 `github.ref` 为 `refs/tags/`（只保证 tag-only；格�
 |---|---|
 | 权限 | 顶层只给 `contents: read` + `id-token: write`；节点内不提升 |
 | secrets | 只在 `r10-release`（`NUGET_*`）、`w10-docs-deploy`（`DOCS_SYNC_TOKEN`）、`m10-docs-merge`（`DOCS_MERGE_PAT`）做映射 |
-| 代码规范工具 | 只读 checkout 中央 `.github`（`standards_ref`，缺省 `main`），不投递 secrets；ref 变更与 reusable 引用同属供应链面 |
+| 代码规范工具 | 只读执行中央 `.github/actions/standards-contract@main`；不投递 secrets；action ref 与 reusable 引用同属供应链面 |
 | fork PR | GitHub 原生不投递 secrets；同仓 PR 的 secrets 只在被映射节点可见 |
 | 组织 secret | Free 计划对私有仓不投递，必须每仓各配一份（送达以运行期探针为准） |
 | PAT | `DOCS_MERGE_PAT` = Contents RW + Pull requests RW，专用 machine 账号；禁用 `GITHUB_TOKEN` 做合并身份 |
