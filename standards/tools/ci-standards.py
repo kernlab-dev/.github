@@ -356,6 +356,14 @@ def main() -> int:
     ap.add_argument("--go-dir", default="")
     args = ap.parse_args()
 
+    # Windows runner 的控制台编码可能是 cp1252；中文 annotation 会触发 UnicodeEncodeError。
+    # 统一 UTF-8 输出，保证 advisory 不会因日志编码把 job 打红。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
     root = Path(args.root).resolve()
     if not root.is_dir():
         print(f"::error::root 不存在：{root}", file=sys.stderr)
@@ -377,16 +385,19 @@ def main() -> int:
         stacks = set(STACK_EXTS)
 
     report = Report(args.mode)
-    for stack in sorted(stacks):
-        project = root / (stack_dirs.get(stack) or ".")
-        if not project.is_dir():
-            report.add(Finding("error", "contract", f"{stack}：工程目录不存在 {project}"))
-            continue
-        CONTRACTS[stack](project, report)
-    baseline_path = Path(args.baseline)
-    if not baseline_path.is_absolute():
-        baseline_path = root / baseline_path
-    metrics(root, stacks, load_baseline(baseline_path, report), report)
+    try:
+        for stack in sorted(stacks):
+            project = root / (stack_dirs.get(stack) or ".")
+            if not project.is_dir():
+                report.add(Finding("error", "contract", f"{stack}：工程目录不存在 {project}"))
+                continue
+            CONTRACTS[stack](project, report)
+        baseline_path = Path(args.baseline)
+        if not baseline_path.is_absolute():
+            baseline_path = root / baseline_path
+        metrics(root, stacks, load_baseline(baseline_path, report), report)
+    except Exception as exc:  # advisory 下工具异常不得阻断 CI；enforce 下按错误处理
+        report.add(Finding("error", "tool", f"standards 工具异常：{type(exc).__name__}: {exc}"))
     return report.summary()
 
 
