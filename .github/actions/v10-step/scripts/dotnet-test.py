@@ -7,6 +7,12 @@ import subprocess
 import sys
 import time
 
+# Windows runner 默认 cp1252，中文日志会抛 UnicodeEncodeError；统一按 UTF-8 输出。
+for _stream in (sys.stdout, sys.stderr):
+    _reconfigure = getattr(_stream, "reconfigure", None)
+    if _reconfigure is not None:
+        _reconfigure(encoding="utf-8", errors="replace")
+
 BUILD_CONFIG = os.environ.get("BUILD_CONFIG", "Release")
 SOLUTION_MODE = os.environ.get("TEST_SOLUTION_MODE", "false").lower() == "true"
 SOLUTION = os.environ.get("SOLUTION", "")
