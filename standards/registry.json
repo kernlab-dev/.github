@@ -165,6 +165,27 @@
       "status": "ACTIVE"
     },
     {
+      "id": "BR-010",
+      "level": "MUST",
+      "title": "工作单元与 PR 粒度",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-011",
+      "level": "MUST",
+      "title": "提交、推送与 PR 语义分离",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "BR-012",
+      "level": "MUST",
+      "title": "功能分支与集成分支职责",
+      "volume": "core/branching.md",
+      "status": "ACTIVE"
+    },
+    {
       "id": "CODE-001",
       "level": "MUST",
       "title": "注释纪律",
